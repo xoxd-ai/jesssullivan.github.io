@@ -12,6 +12,7 @@
 		"test:redirects": "bash scripts/bazel-cache-backed.sh test //:sveltekit_vite_build_smoke",
 		"test:unit": "bash scripts/bazel-cache-backed.sh test //:vitest_unit_tests",
 		"test:cv-pdf": "bash scripts/bazel-cache-backed.sh test //static/cv:pdfs_synced_test",
+		"test:profile-sync": "bash scripts/bazel-cache-backed.sh test //static/profile:profile_synced_test",
 		"test:pulse-core": "bash scripts/bazel-cache-backed.sh test //:vitest_unit_tests //:workspace_package_checks",
 		"test:pulse-client": "bash scripts/bazel-cache-backed.sh test //:vitest_unit_tests //:workspace_package_checks",
 		"test:e2e": "npm run remote:e2e",
@@ -20,12 +21,15 @@
 		"preview": "vite preview",
 		"check": "npm run remote:check",
 		"icons:generate": "tsx scripts/generate-favicon-kit.mts",
-		"remote:check": "bash scripts/bazel-cache-backed.sh test //:sveltekit_check //:sveltekit_vite_build_smoke //:workspace_package_checks //static/cv:pdfs_synced_test",
+		"remote:check": "bash scripts/bazel-cache-backed.sh test //:sveltekit_check //:sveltekit_vite_build_smoke //:workspace_package_checks //static/cv:pdfs_synced_test //static/profile:profile_synced_test",
 		"remote:check:public": "bash scripts/bazel-public-cache-backed.sh test //:sveltekit_check //:sveltekit_vite_build_smoke //:workspace_package_checks",
 		"remote:test": "bash scripts/bazel-cache-backed.sh test //:bazel_graph_hygiene //:bazel_cache_backed_contract //:workflow_authority_tests //:held_post_edge_404_contract //:vitest_unit_tests //:blog_agent_node_tests //:puppeteer_chromium_smoke //:production_health_probe_tests",
 		"remote:test:public": "bash scripts/bazel-public-cache-backed.sh test //:bazel_graph_hygiene //:bazel_cache_backed_contract //:workflow_authority_tests //:held_post_edge_404_contract //:vitest_unit_tests //:blog_agent_node_tests //:puppeteer_chromium_smoke //:production_health_probe_tests",
 		"remote:e2e": "bash scripts/bazel-cache-backed.sh test //:playwright_chromium_e2e",
 		"remote:e2e:public": "bash scripts/bazel-public-cache-backed.sh test //:playwright_chromium_e2e",
+		"gate:check": "bash scripts/local-bazel-gate.sh test //:sveltekit_check //:sveltekit_vite_build_smoke //:workspace_package_checks",
+		"gate:test": "bash scripts/local-bazel-gate.sh test //:bazel_graph_hygiene //:bazel_cache_backed_contract //:workflow_authority_tests //:held_post_edge_404_contract //:vitest_unit_tests //:blog_agent_node_tests //:puppeteer_chromium_smoke //:production_health_probe_tests",
+		"gate:e2e": "bash scripts/local-bazel-gate.sh test //:playwright_chromium_e2e",
 		"remote:all": "npm run remote:check && npm run remote:test && npm run remote:e2e",
 		"ingest:tinyland-posts": "tsx scripts/ingest-tinyland-posts.mts --adopt-reviewed",
 		"security:audit:static": "npm audit --omit=dev --workspaces=false && npm audit --omit=dev --workspace @blog/pulse-core && npm audit --omit=dev --workspace @blog/pulse-client",
@@ -40,7 +44,7 @@
 		"@playwright/test": "^1.59.1",
 		"@sveltejs/adapter-node": "^5.5.7",
 		"@sveltejs/adapter-static": "^3.0.10",
-		"@sveltejs/kit": "^2.61.1",
+		"@sveltejs/kit": "^2.70.2",
 		"@sveltejs/vite-plugin-svelte": "^7.1.2",
 		"@tailwindcss/vite": "^4.2.2",
 		"@tummycrypt/vite-plugin-a11y": "^0.2.2",
@@ -57,7 +61,7 @@
 		"rollup-plugin-visualizer": "^6.0.5",
 		"serve": "^14.2.5",
 		"sharp": "^0.34.5",
-		"svelte": "^5.55.4",
+		"svelte": "^5.56.8",
 		"svelte-check": "^4.4.5",
 		"tsx": "^4.21.0",
 		"typescript": "^5.9.3",
@@ -70,22 +74,24 @@
 		"@fontsource/fira-code": "^5.2.7",
 		"@fontsource/inter": "^5.2.8",
 		"@fontsource/raleway": "^5.2.8",
-		"@skeletonlabs/skeleton": "5.0.0",
-		"@skeletonlabs/skeleton-svelte": "5.0.0",
-		"@tummycrypt/tinyvectors": "https://github.com/tinyland-inc/tinyvectors/archive/refs/tags/v0.3.5.tar.gz",
-		"dompurify": "^3.4.13",
+		"@skeletonlabs/skeleton": "5.0.1",
+		"@skeletonlabs/skeleton-svelte": "5.0.1",
+		"@tummycrypt/tinyvectors": "https://github.com/tinyland-inc/tinyvectors/archive/refs/tags/v0.3.7.tar.gz",
+		"dompurify": "^3.4.17",
 		"flexsearch": "^0.8.212",
 		"marked": "^4.3.0",
 		"mdsvex": "^0.12.7",
 		"shiki": "^4.2.0",
-		"tailwindcss": "^4.2.2"
+		"tailwindcss": "^4.2.2",
+		"zod": "4.6.7"
 	},
 	"type": "module",
 	"workspaces": [
 		"packages/*"
 	],
 	"overrides": {
-		"vite": "^8.0.14"
+		"vite": "^8.0.14",
+		"devalue": "^5.9.4"
 	},
 	"pnpm": {
 		"onlyBuiltDependencies": [
@@ -95,6 +101,10 @@
 			"protobufjs",
 			"puppeteer",
 			"sharp"
-		]
-	}
+		],
+		"overrides": {
+			"devalue": "^5.9.4"
+		}
+	},
+	"packageManager": "npm@10.9.2"
 }

@@ -1,6 +1,13 @@
 common --enable_bzlmod
-common --registry=https://raw.githubusercontent.com/tinyland-inc/bazel-registry/main
+common --registry=https://raw.githubusercontent.com/xoxd-ai/bazel-registry/5e083e0de406d30d5cff3d6ae39090abcdd4bc71
 common --registry=https://bcr.bazel.build
+# dsa_study_packet@0.1.0 is reached only through the root-only dev dependency
+# spear_resumes (git_override d7e854d). The registry yanked 0.1.0 on
+# 2026-10-05 in favor of 0.2.0; the SHA-pinned lockfile now records that yank.
+# Allow exactly this already-selected version so the private CV lane keeps the
+# same module graph. Public lanes pass --ignore_dev_dependency and never see it.
+# Remove this once spear_resumes moves to dsa_study_packet 0.2.0.
+common --allow_yanked_versions=dsa_study_packet@0.1.0
 common --experimental_repository_downloader_retries=5
 common --http_timeout_scaling=2.0
 
@@ -36,6 +43,13 @@ build:ci-remote-base --config=ci
 build:ci-remote-base --remote_upload_local_results=true
 build:ci-remote-base --remote_download_minimal
 build:ci-remote-base --remote_timeout=60
+# TIN-4972 (R99): the GF REAPI cell admits 2 active + 64 pending ByteStream
+# transfers and refuses the overflow with RESOURCE_EXHAUSTED ("blob transfer
+# pending queue exhausted: pending=64/64"). The cell caps streams per HTTP/2
+# connection at active+pending, so a single connection keeps this client's
+# in-flight transfers inside that envelope (extra streams wait at transport
+# admission instead). Mirrors GloriousFlywheel's own .bazelrc (TIN-3701).
+build:ci-remote-base --remote_max_connections=1
 
 build:ci-cached --config=ci-remote-base
 build:ci-cached --remote_cache_compression
@@ -48,6 +62,16 @@ build:ci-cached --action_env=NODE_OPTIONS=--max-old-space-size=1024
 # Browser-backed test actions execute inside the same ARC pod in this mode.
 # Keep them serial so concurrent Chromium processes cannot OOM the runner.
 test:ci-cached --local_test_jobs=1
+
+# TIN-8703: the CI gate runs on the blog's own small runner with local
+# execution only. scripts/local-bazel-gate.sh selects this config and passes
+# the disk cache, the repository cache and the job count on the command line.
+# Each Node action keeps the 1024 MiB heap the runner already proved, and
+# browser tests stay serial so two Chromium processes never share the pod.
+build:local-gate --config=ci
+build:local-gate --action_env=NODE_OPTIONS=--max-old-space-size=1024
+build:local-gate --experimental_disk_cache_gc_max_size=3G
+test:local-gate --local_test_jobs=1
 
 build:executor-backed --config=ci-remote-base
 build:executor-backed --action_env=HOME=/var/lib/gf-reapi-cell/home

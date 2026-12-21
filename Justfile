@@ -7,6 +7,14 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 root := justfile_directory()
 
+# Explicit operator-owned local Bazel production authority, no remote/GF wait.
+production-local-qualify source_sha artifact:
+    bash scripts/qualify-local-production.sh '{{source_sha}}' '{{artifact}}'
+
+# Publishes only the exact qualified bytes; signed current-main and live switch.
+production-local-publish source_sha artifact:
+    node scripts/local-production-artifact.mjs publish '{{artifact}}' '{{source_sha}}'
+
 # List available commands
 default:
     @just --list --unsorted
@@ -39,6 +47,18 @@ build:
 # Clean then build
 rebuild: clean build
 
+# Reader constellation (TIN-5680, TIN-8628): warm refit of the committed posts projection, then its layout and silhouette
+posts-projection:
+    npx tsx scripts/generate-posts-projection.mts
+
+# Reader constellation: explicit cold refit (reshuffles the whole map; review the diff)
+posts-projection-cold:
+    npx tsx scripts/generate-posts-projection.mts --cold
+
+# Reader constellation: fail when the committed projection, layout or silhouette is stale
+posts-projection-check:
+    npx tsx scripts/generate-posts-projection.mts --check
+
 # Preview production build
 preview: build
     npm run preview
@@ -59,8 +79,9 @@ validate-frontmatter:
 ingest-tinyland-posts:
     npm run ingest:tinyland-posts
 
-# Check authority: svelte-check, build smoke, package checks, CV sync
-check:
+# Check authority: projection freshness, svelte-check, build smoke, package checks, CV sync.
+# CI enforces the same freshness rule in //:vitest_unit_tests (committed-projection.test.ts).
+check: posts-projection-check
     npm run remote:check
 
 # Test authority: graph hygiene, contracts, unit, agent, Chromium smoke

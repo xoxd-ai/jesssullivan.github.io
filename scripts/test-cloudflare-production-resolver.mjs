@@ -202,47 +202,44 @@ await rejects(
 const revalidationSource = extractGithubScript(
 	'Revalidate production kill switch and current main immediately before publish',
 );
-const executeRevalidation = new AsyncFunction('github', 'context', 'process', revalidationSource);
+const executeRevalidation = new AsyncFunction('github', 'context', 'process', 'getOctokit', revalidationSource);
 const revalidationContext = { repo: { owner: 'Jesssullivan', repo: 'jesssullivan.github.io' } };
-const revalidationProcess = { env: { EXPECTED_SHA: sourceSha } };
-const githubAtMain = {
-	rest: {
-		actions: {
-			getRepoVariable: async () => ({ data: { value: 'true' } }),
-		},
-		git: { getRef: async () => ({ data: { object: { sha: sourceSha } } }) },
-	},
-};
-await executeRevalidation(githubAtMain, revalidationContext, revalidationProcess);
+const revalidationProcess = { env: { EXPECTED_SHA: sourceSha, VARIABLES_READ_TOKEN: 'variables-reader' } };
+function githubForRevalidation({ mainSha = sourceSha, gateValue = 'true' } = {}) {
+	const variablesClient = {
+		rest: { actions: { getRepoVariable: async () => ({ data: { value: gateValue } }) } },
+	};
+	return {
+		variablesClient,
+		rest: { git: { getRef: async () => ({ data: { object: { sha: mainSha } } }) } },
+	};
+}
+function getVariablesReader(variablesClient) {
+	return (token) => {
+		assert.equal(token, 'variables-reader', 'only the dedicated Variables-read token reaches the variable API');
+		return variablesClient;
+	};
+}
+const githubAtMain = githubForRevalidation();
+const runRevalidation = (github, process = revalidationProcess) => executeRevalidation(github, revalidationContext, process, getVariablesReader(github.variablesClient));
+await runRevalidation(githubAtMain);
 await assert.rejects(
 	() =>
-		executeRevalidation(
-			{
-				rest: {
-					actions: { getRepoVariable: async () => ({ data: { value: 'true' } }) },
-					git: { getRef: async () => ({ data: { object: { sha: otherSha } } }) },
-				},
-			},
-			revalidationContext,
-			revalidationProcess,
-		),
+		runRevalidation(githubForRevalidation({ mainSha: otherSha })),
 	/Refusing stale production publish/,
 	'pre-publish revalidation rejects a SHA made stale during the build',
 );
 await assert.rejects(
 	() =>
-		executeRevalidation(
-			{
-				rest: {
-					actions: { getRepoVariable: async () => ({ data: { value: 'false' } }) },
-					git: { getRef: async () => ({ data: { object: { sha: sourceSha } } }) },
-				},
-			},
-			revalidationContext,
-			revalidationProcess,
-		),
+		runRevalidation(githubForRevalidation({ gateValue: 'false' })),
 	/not true at publish time/,
 	'production kill switch changing during the build fails immediately before publish',
+);
+await assert.rejects(
+	() =>
+		runRevalidation(githubForRevalidation(), { env: { EXPECTED_SHA: sourceSha } }),
+	/VARIABLES_READ_TOKEN is required/,
+	'production publish fails closed when the dedicated Variables-read credential is unavailable',
 );
 
 console.log('Cloudflare production resolver fixtures passed');
