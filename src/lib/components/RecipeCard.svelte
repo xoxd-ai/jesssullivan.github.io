@@ -55,11 +55,13 @@
 			{#if recipe.oven}Oven {formatTemp(recipe.oven.f)}.{/if}
 		</p>
 
+		<!-- Each radio is sr-only, so its badge carries the focus ring (WCAG 2.4.7). -->
 		<fieldset class="mb-3 flex flex-wrap items-center gap-2" hidden={!hydrated} data-recipe-controls>
 			<legend class="mb-1 text-sm font-medium">Batch size</legend>
 			{#each presets as p (p.factor)}
 				<label
-					class="badge cursor-pointer {choice === String(p.factor)
+					class="badge cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-500 {choice ===
+					String(p.factor)
 						? 'preset-filled-primary-500'
 						: 'preset-outlined-surface-500'}"
 				>
@@ -68,7 +70,10 @@
 				</label>
 			{/each}
 			<label
-				class="badge cursor-pointer {choice === 'custom' ? 'preset-filled-primary-500' : 'preset-outlined-surface-500'}"
+				class="badge cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-500 {choice ===
+				'custom'
+					? 'preset-filled-primary-500'
+					: 'preset-outlined-surface-500'}"
 			>
 				<input class="sr-only" type="radio" name="{fieldId}-batch" value="custom" bind:group={choice} />
 				Other
