@@ -16,11 +16,7 @@ describe('groupRows', () => {
 	});
 
 	it('gives a group that returns later its own unique key', () => {
-		const groups = groupRows([
-			row('dough', 'flour'),
-			row('filling', 'jam'),
-			row('dough', 'butter'),
-		]);
+		const groups = groupRows([row('dough', 'flour'), row('filling', 'jam'), row('dough', 'butter')]);
 		expect(groups.map((g) => g.name)).toEqual(['dough', 'filling', 'dough']);
 		const ids = groups.map((g) => g.id);
 		expect(new Set(ids).size).toBe(ids.length);
