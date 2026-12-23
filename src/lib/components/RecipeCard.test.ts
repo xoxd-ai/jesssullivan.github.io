@@ -2,9 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import RecipeCard from './RecipeCard.svelte';
 
+// Drop Svelte's hydration markers, such as <!--[--> and <!---->, from server
+// output. This walks the string rather than running a regex, so no partial
+// "<!--" can survive a single pass. The output is only compared in tests.
+function withoutMarkers(html: string): string {
+	let out = '';
+	let at = 0;
+	for (;;) {
+		const open = html.indexOf('<!--', at);
+		if (open === -1) return out + html.slice(at);
+		const close = html.indexOf('-->', open + 4);
+		if (close === -1) return out + html.slice(at, open);
+		out += html.slice(at, open);
+		at = close + 3;
+	}
+}
+
 describe('RecipeCard', () => {
 	const { body } = render(RecipeCard, { props: { slug: 'vegan-snickerdoodles' } });
-	const text = body.replace(/<!--[^>]*-->/g, '');
+	const text = withoutMarkers(body);
 
 	it('prerenders the base batch in written US units with approximate grams', () => {
 		expect(text).toContain('1½ cups');
@@ -41,11 +57,18 @@ describe('RecipeCard', () => {
 		expect(text).toContain('href="https://recidemia.com/recipe/BR.005.0650.001"');
 	});
 
+	it('strips hydration markers with no comment opener left over', () => {
+		expect(withoutMarkers('a<!--[-->b<!---->c<!--]-->d')).toBe('abcd');
+		expect(withoutMarkers('a<!--<!--x-->b')).toBe('ab');
+		expect(withoutMarkers('a<!--open')).toBe('a');
+		expect(text).not.toContain('<!--');
+	});
+
 	it('shows no scaling notes at the base batch', () => {
 		expect(text).not.toContain('Notes on scaling');
 	});
 
 	it('renders nothing for an unknown slug', () => {
-		expect(render(RecipeCard, { props: { slug: 'no-such-recipe' } }).body.replace(/<!--[^>]*-->/g, '')).toBe('');
+		expect(withoutMarkers(render(RecipeCard, { props: { slug: 'no-such-recipe' } }).body)).toBe('');
 	});
 });
