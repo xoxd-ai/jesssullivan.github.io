@@ -7,6 +7,8 @@ dependencies, no DOM and no network.
 - `src/density.ts`: grams per measure. Each row cites its source and the chart line it came from.
   Stand-in rows, such as margarine on the butter row, carry a note.
 - `src/format.ts`: cook-readable output. "¾ cup", "1⅓ tbsp", "a pinch", "4.7 g".
+  A scaled amount uses a cup fraction only for ¼, ⅓, ½, ⅔ and ¾ cup. An eighth-cup amount
+  reads in tablespoons, so 6 tbsp reads "6 tbsp" and not "⅜ cup".
   `formatEighths` and `formatLegacyGrams` keep the first RecipeScaler output byte for byte.
 - `src/scale.ts`: `scaleRecipe(recipe, factor)` with warnings for leavening, bake time and pans.
   The by-weight helpers (`scaleGrams`, `gramsToOz`, `batchTotalGrams`, `formatAmount`) are
