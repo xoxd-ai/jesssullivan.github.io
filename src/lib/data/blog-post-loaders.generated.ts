@@ -140,4 +140,5 @@ export const publishedPostLoaders = import.meta.glob([
 	'/src/posts/2026-06-08-glue-you-can-see-in-uv.md',
 	'/src/posts/2026-06-08-week-notes-scroll-wheels-and-chasing-the-sun.md',
 	'/src/posts/2026-06-09-clearing-canon-5b00-lock-native-key-free-megatank-reset.md',
+	'/src/posts/2026-12-23-vegan-snickerdoodles.md',
 ]);
