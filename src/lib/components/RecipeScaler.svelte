@@ -1,12 +1,14 @@
 <script lang="ts">
 	// RecipeScaler.svelte — interactive batch scaler for a recipe ingredient list.
 	// Svelte 5 runes; prerender-safe (no top-level window/document access).
+	import { formatEighths, formatLegacyGrams, rowKey } from '@blog/recipe-core';
 
 	type Ingredient = {
 		qty: number; // base quantity in US/imperial unit
 		unit?: string; // e.g. "cup", "tsp", "" for count items
 		item: string; // e.g. "all-purpose flour"
 		grams?: number; // optional metric mass for this base qty (enables US <-> metric)
+		group?: string; // optional sub-list such as "coating"; rows key on group plus item
 	};
 
 	let {
@@ -22,41 +24,11 @@
 	let scale = $state(1);
 	let metric = $state(false);
 
-	// --- fraction-aware US quantity formatting -------------------------------
-	const GLYPHS: Record<string, string> = {
-		'1/4': '¼',
-		'1/2': '½',
-		'3/4': '¾',
-		'1/3': '⅓',
-		'2/3': '⅔',
-		'1/8': '⅛',
-		'3/8': '⅜',
-		'5/8': '⅝',
-		'7/8': '⅞'
-	};
-
-	function gcd(a: number, b: number): number {
-		return b === 0 ? a : gcd(b, a % b);
-	}
-
-	// Snap to nearest 1/8 so things like 0.333 * 2 read cleanly.
-	function formatUs(value: number): string {
-		if (!isFinite(value)) return '0';
-		const eighths = Math.round(value * 8);
-		if (eighths === 0) return '0';
-		const whole = Math.floor(eighths / 8);
-		const rem = eighths % 8;
-		if (rem === 0) return String(whole);
-		const g = gcd(rem, 8);
-		const fracKey = `${rem / g}/${8 / g}`;
-		const glyph = GLYPHS[fracKey] ?? fracKey;
-		return whole > 0 ? `${whole}${glyph}` : glyph;
-	}
-
-	function formatMetric(grams: number): string {
-		const g = Math.round(grams);
-		return g >= 1000 ? `${(g / 1000).toFixed(g % 1000 === 0 ? 0 : 2)} kg` : `${g} g`;
-	}
+	// The formatters live in @blog/recipe-core. formatEighths and
+	// formatLegacyGrams are this component's original output, kept byte for
+	// byte so the gingersnap post renders as it did (RecipeScaler.test.ts).
+	const formatUs = formatEighths;
+	const formatMetric = formatLegacyGrams;
 
 	function scaleLabel(s: number): string {
 		if (s === 0.5) return '×½';
@@ -65,10 +37,11 @@
 
 	const rows = $derived(
 		ingredients.map((ing) => {
+			const key = rowKey(ing.group, ing.item);
 			if (metric && typeof ing.grams === 'number') {
-				return { item: ing.item, amount: formatMetric(ing.grams * scale), unit: '' };
+				return { key, item: ing.item, amount: formatMetric(ing.grams * scale), unit: '' };
 			}
-			return { item: ing.item, amount: formatUs(ing.qty * scale), unit: ing.unit ?? '' };
+			return { key, item: ing.item, amount: formatUs(ing.qty * scale), unit: ing.unit ?? '' };
 		})
 	);
 
@@ -117,7 +90,7 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each rows as row (row.item)}
+			{#each rows as row (row.key)}
 				<tr class="border-t border-surface-300-700">
 					<td class="py-1 pr-3 font-mono whitespace-nowrap">
 						{row.amount}{row.unit ? ` ${row.unit}` : ''}

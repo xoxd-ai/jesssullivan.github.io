@@ -5,6 +5,7 @@
 	// so the wrappers can be dropped into the mdsvex blog without tripping its
 	// brace-escaper. Everything is grams for a 0.01 g scale, with a g <-> oz
 	// toggle. `factor` multiplies the base-batch grams.
+	import { G_PER_OZ } from '@blog/recipe-core';
 
 	type Ingredient = { item: string; grams: number; role: string };
 	type Preset = { factor: number; label: string; recommended?: boolean };
@@ -25,7 +26,6 @@
 		footnote?: string;
 	} = $props();
 
-	const G_PER_OZ = 28.349523125;
 
 	// null = "follow the recipe's default"; a click pins an explicit factor.
 	let factorOverride = $state<number | null>(null);
