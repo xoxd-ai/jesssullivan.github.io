@@ -21,7 +21,7 @@ So before putting it here I went looking for where it came from (credit matters,
 
 **Adapted from a recipe that circulates online.** I could not find the original page. The closest published versions I found:
 
-- [Perfect Vegan Snickerdoodles](https://www.food.com/recipe/perfect-vegan-snickerdoodles-271238) on Food.com- the closest published version. Its submitter says they came to it through vegan\*core, an old community site that is now offline.
+- [Perfect Vegan Snickerdoodles](https://www.food.com/recipe/perfect-vegan-snickerdoodles-271238) on Food.com- the closest published version. Its submitter says they came to it "via vegan\*core", but names no web address, and I could not find the vegan\*core page it came from.
 - [Vegan Snickerdoodles](https://recidemia.com/recipe/BR.005.0650.001) on Recidemia- same quantities, but it bakes at 375°F.
 
 The quantities match on every line across all three copies. Neither page has the "soft n chewy" line, so my copy probably came from a third page I never found. If you know the original- tell me and I'll credit it properly!
@@ -38,7 +38,7 @@ The weights come from the [King Arthur ingredient weight chart](https://www.king
 
 There is no egg here, so something has to hold the dough together. That's the 2 tbsp of cornstarch whisked into the soy milk.
 
-During baking the starch granules swell, soak up liquid and gelatinize- and gelatinizing starch helps bind the other ingredients together ([the Exploratorium's Inquisitive Cooks](https://annex.exploratorium.edu/cooking/icooks/02-18-03.html) explain the same thing for sauces). Whisking it into the soy milk first spreads the starch out, so it does not clump in the dough.
+[The Exploratorium's Inquisitive Cooks](https://annex.exploratorium.edu/cooking/icooks/02-18-03.html) give a starch trick for egg-free meatloaf and casseroles: stir a thickener such as wheat or potato flour into some of the recipe's liquid. In the oven the starch takes up that liquid and helps hold the loaf together. I suspect the cornstarch here works on the same idea. Whisking it into the soy milk first spreads the starch out, so it does not clump in the dough.
 
 The low oven is the other half. 300°F is cool for a cookie (the Recidemia copy uses 375°F), and pulling them at 12 to 14 minutes, while they still look underdone, is what keeps them soft.
 
