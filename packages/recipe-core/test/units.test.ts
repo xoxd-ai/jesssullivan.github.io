@@ -33,6 +33,12 @@ describe('units', () => {
 		expect(normalizeUnit('g')).toBe('g');
 		expect(() => normalizeUnit('smidgen')).toThrow(/unknown unit/);
 	});
+
+	it('refuses a bare t or T, since US recipes use T for tablespoon and t for teaspoon', () => {
+		expect(() => normalizeUnit('T')).toThrow(/unknown unit/);
+		expect(() => normalizeUnit('t')).toThrow(/unknown unit/);
+		expect(() => normalizeUnit('T.')).toThrow(/unknown unit/);
+	});
 });
 
 describe('temperature', () => {
