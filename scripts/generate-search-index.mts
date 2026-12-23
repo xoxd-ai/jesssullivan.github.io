@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { format as formatWithPrettier } from 'prettier';
 import type { SearchIndexEntry } from './lib/types.mts';
 import { parseFrontmatter } from './lib/frontmatter.mts';
+import { authorSlugsOf } from '../src/lib/authors/index.ts';
 
 const POSTS_DIR = 'src/posts';
 const OUTPUT = 'static/search-index.json';
@@ -28,6 +29,9 @@ async function main(): Promise<void> {
 		if (!meta) continue;
 
 		const slug = (meta.slug as string) ?? file.replace(/\.(?:md|svx)$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, '');
+		// Every post, a draft included, must name known authors (src/lib/authors).
+		// An unknown slug throws here and stops the build.
+		authorSlugsOf(meta, `src/posts/${file}`);
 		if (meta.published !== true) {
 			if (meta.published === false) publicationHolds.push(slug);
 			continue;
@@ -78,6 +82,7 @@ async function main(): Promise<void> {
 			thumbnail_image: typeof meta.thumbnail_image === 'string' ? meta.thumbnail_image : undefined,
 			featured: typeof meta.featured === 'boolean' ? meta.featured : undefined,
 			author_slug: typeof meta.author_slug === 'string' ? meta.author_slug : undefined,
+			...(Array.isArray(meta.authors) ? { authors: meta.authors as string[] } : {}),
 			original_url: typeof meta.original_url === 'string' ? meta.original_url : undefined,
 			excerpt: typeof meta.excerpt === 'string' ? meta.excerpt : undefined,
 		});

@@ -1,4 +1,5 @@
 import { getPosts } from '$lib/posts';
+import { authors, postAuthorSlugs } from '$lib/authors';
 
 export const prerender = true;
 
@@ -7,10 +8,15 @@ export async function GET() {
 	const site = 'https://transscendsurvival.org';
 
 	const staticPages = ['/about', '/baking', '/blog', '/cv', '/music'];
+	// An author page exists only for an author with a published post.
+	const credited = new Set(posts.flatMap((post) => postAuthorSlugs(post)));
+	const authorPages = Object.keys(authors)
+		.filter((slug) => credited.has(slug))
+		.map((slug) => `/authors/${slug}`);
 
 	const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  ${staticPages
+  ${[...staticPages, ...authorPages]
 		.map(
 			(path) => `<url>
     <loc>${site}${path}</loc>

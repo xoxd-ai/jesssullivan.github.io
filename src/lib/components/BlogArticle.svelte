@@ -18,6 +18,8 @@
 	import { renderTrustedBrokerMarkdown } from '$lib/tinyland/runtimeMarkdown';
 	import { getRecipe } from '$lib/recipes';
 	import { recipeJsonLdScript } from '$lib/recipes/jsonLd';
+	import Byline from '$lib/components/Byline.svelte';
+	import { authorJsonLd, isDefaultAuthorList, joinNames, resolveAuthors } from '$lib/authors';
 
 	// Decoupled from the route's generated $types so this component can live in $lib.
 	// Shape mirrors the return of src/routes/blog/[slug]/+page.ts.
@@ -44,6 +46,8 @@
 		original_url?: string;
 		category?: string;
 		feature_image?: string;
+		authors?: string[];
+		author_slug?: string;
 	};
 
 	let readingProgress = $state(0);
@@ -74,6 +78,18 @@
 				}
 			: data.metadata,
 	) as ActiveMetadata;
+	// Authors come from the post's front matter (src/lib/authors). A broker-only
+	// post carries none, so it is Jess's. A post credited to Jess alone renders
+	// exactly as before: no visible byline, one Person in JSON-LD.
+	let activeAuthors = $derived(
+		resolveAuthors(
+			activePost ? {} : { authors: data.metadata.authors, author_slug: data.metadata.author_slug },
+			`post "${activeMetadata.slug}"`,
+		),
+	);
+	let showByline = $derived(!isDefaultAuthorList(activeAuthors));
+	let activeAuthorJsonLd = $derived(authorJsonLd(activeAuthors));
+	let activeAuthorNames = $derived(joinNames(activeAuthors.map((author) => author.name)));
 	let activeReadingTime = $derived(activePost?.reading_time ?? data.reading_time);
 	let activeImageUrl = $derived(resolveSiteImageUrl(activeMetadata.feature_image));
 	let activeOriginalUrl = $derived(activeMetadata.original_url);
@@ -88,6 +104,7 @@
 					datePublished: activeMetadata.date,
 					...(activeMetadata.description ? { description: activeMetadata.description } : {}),
 					...(activeMetadata.tags?.length ? { keywords: activeMetadata.tags } : {}),
+					author: activeAuthorJsonLd,
 				})
 			: '',
 	);
@@ -102,7 +119,7 @@
 				headline: activeMetadata.title,
 				datePublished: activeMetadata.date,
 				dateModified: brokerPost?.updatedAt ?? activeMetadata.date,
-				author: { '@type': 'Person', name: 'Jess Sullivan', url: 'https://github.com/Jesssullivan' },
+				author: activeAuthorJsonLd,
 				publisher: { '@type': 'Person', name: 'Jess Sullivan' },
 				url: `https://transscendsurvival.org/blog/${activeMetadata.slug}`,
 				image: activeImageUrl,
@@ -334,7 +351,7 @@
 	<meta property="og:url" content="https://transscendsurvival.org/blog/{activeMetadata.slug}" />
 	<meta property="og:site_name" content="transscendsurvival.org" />
 	<meta property="article:published_time" content={activeMetadata.date} />
-	<meta property="article:author" content="Jess Sullivan" />
+	<meta property="article:author" content={activeAuthorNames} />
 	{#if activeMetadata.description}
 		<meta property="og:description" content={activeMetadata.description} />
 	{/if}
@@ -390,6 +407,9 @@
 					]}
 				/>
 				<h1 class="text-3xl font-bold mt-2">{activeMetadata.title}</h1>
+				{#if showByline}
+					<Byline authors={activeAuthors} />
+				{/if}
 				<div class="flex items-center gap-3 mt-3 text-sm text-surface-500">
 					{#if activeMetadata.date}
 						<time

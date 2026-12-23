@@ -27,6 +27,8 @@ export type RecipeJsonLdContext = {
 	image?: string;
 	datePublished?: string;
 	keywords?: string[];
+	/** The post's schema.org author value. Defaults to Jess, as before authors existed. */
+	author?: unknown;
 };
 
 export function recipeJsonLd(recipe: Recipe, context: RecipeJsonLdContext = {}): Record<string, unknown> {
@@ -56,7 +58,7 @@ export function recipeJsonLd(recipe: Recipe, context: RecipeJsonLdContext = {}):
 		'@type': 'Recipe',
 		name: recipe.name,
 		url: `${SITE}/blog/${recipe.slug}`,
-		author: { '@type': 'Person', name: 'Jess Sullivan', url: 'https://github.com/Jesssullivan' },
+		author: context.author ?? { '@type': 'Person', name: 'Jess Sullivan', url: 'https://github.com/Jesssullivan' },
 		...(context.description ? { description: context.description } : {}),
 		...(context.image ? { image: context.image } : {}),
 		...(context.datePublished ? { datePublished: context.datePublished } : {}),

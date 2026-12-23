@@ -10,6 +10,7 @@ import { readFileSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { parseFrontmatter, POST_CATEGORIES, POST_EDITORIAL_TIERS } from './lib/frontmatter.mts';
+import { authorSlugsOf } from '../src/lib/authors/index.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const postsDir = join(__dirname, '..', 'src', 'posts');
@@ -125,6 +126,12 @@ for (const file of files) {
 	}
 	if (fm.author_slug != null && typeof fm.author_slug !== 'string') {
 		fileWarns.push(`"author_slug" should be a string, got ${typeof fm.author_slug}`);
+	}
+	// authors / author_slug must name files in src/lib/authors.
+	try {
+		authorSlugsOf(fm, 'authors');
+	} catch (err) {
+		fileErrors.push((err as Error).message);
 	}
 
 	// --- Slug uniqueness ---

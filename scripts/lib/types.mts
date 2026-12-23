@@ -22,6 +22,7 @@ export interface PostFrontmatter {
 	categories?: string[];
 	thumbnail_image?: string;
 	author_slug?: string;
+	authors?: string[];
 }
 
 /**
@@ -53,6 +54,7 @@ export interface SearchIndexEntry {
 	thumbnail_image?: string;
 	featured?: boolean;
 	author_slug?: string;
+	authors?: string[];
 	original_url?: string;
 	excerpt?: string;
 }
