@@ -12,9 +12,10 @@ export type VolumeUnit = 'tsp' | 'tbsp' | 'cup';
 export type MassUnit = 'g' | 'oz';
 export type Unit = VolumeUnit | MassUnit | 'ml' | 'count';
 
+// No bare 't' alias. Lookup is case-blind, and US recipes write 'T' for a
+// tablespoon and 't' for a teaspoon, so a bare letter is refused.
 const ALIASES: Record<string, Unit> = {
 	tsp: 'tsp',
-	t: 'tsp',
 	teaspoon: 'tsp',
 	teaspoons: 'tsp',
 	tbsp: 'tbsp',
