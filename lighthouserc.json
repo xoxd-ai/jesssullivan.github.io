@@ -6,7 +6,8 @@
 			"url": [
 				"http://localhost:8765/",
 				"http://localhost:8765/blog",
-				"http://localhost:8765/about"
+				"http://localhost:8765/about",
+				"http://localhost:8765/baking"
 			],
 			"numberOfRuns": 1,
 			"settings": {

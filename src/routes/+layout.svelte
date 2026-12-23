@@ -44,11 +44,14 @@
 	let bannerNaturalHeight = 0;
 	let scrolledPastBanner = $state(false);
 
-	const navLinks = [
+	const navLinks: Array<{ href: string; label: string; wideOnly?: boolean }> = [
 		{ href: '/blog', label: 'Blog' },
 		{ href: '/photography', label: 'Photography' },
 		{ href: '/music', label: 'Music' },
 		{ href: '/making', label: 'Making' },
+		// Eight links overflow the bar at 768 px, so Baking joins it from lg up.
+		// Below lg it is in the mobile menu and linked from /making.
+		{ href: '/baking', label: 'Baking', wideOnly: true },
 		{ href: '/signal-boosts', label: 'Signal Boosts' },
 		{ href: '/cv', label: 'CV' },
 		{ href: '/about', label: 'About' },
@@ -132,10 +135,12 @@
 			<AppBar.Headline></AppBar.Headline>
 			<AppBar.Trail>
 				<nav class="hidden md:flex items-center gap-3 text-sm">
-						{#each navLinks as { href, label } (href)}
+						{#each navLinks as { href, label, wideOnly } (href)}
 							<a
 								{href}
-								class="hover:text-primary-500 transition-colors {isActive(href) ? 'text-primary-500 font-semibold' : ''}"
+								class="hover:text-primary-500 transition-colors {wideOnly ? 'hidden lg:inline' : ''} {isActive(href)
+									? 'text-primary-500 font-semibold'
+									: ''}"
 								aria-label={label}
 								>{label}</a
 							>

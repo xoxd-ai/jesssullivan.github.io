@@ -61,6 +61,7 @@
 	<p class="text-surface-500 mb-8">
 		3D models, music, and project demos.
 	</p>
+	<p class="mb-8">Recipes live in <a class="anchor" href="/baking">Baking</a>.</p>
 
 	<!-- SketchUp 3D Warehouse Stats -->
 	<div class="card p-6 mb-8">
