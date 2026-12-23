@@ -12,6 +12,7 @@ export default defineConfig({
 			'scripts/lib/frontmatter.test.mts',
 			'packages/pulse-core/test/**/*.test.ts',
 			'packages/pulse-client/test/**/*.test.ts',
+			'packages/recipe-core/test/**/*.test.ts',
 		],
 		environment: 'node',
 		globals: true,
