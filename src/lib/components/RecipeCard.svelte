@@ -5,8 +5,9 @@
 	// The prerendered page shows the base batch in US measures with weights.
 	// The batch controls appear after hydration.
 	import { onMount } from 'svelte';
-	import { bakersPercent, formatTemp, scaleRecipe, type ScaledRow } from '@blog/recipe-core';
+	import { bakersPercent, formatTemp, scaleRecipe } from '@blog/recipe-core';
 	import { getRecipe } from '$lib/recipes';
+	import { groupRows } from './recipeGroups';
 
 	let { slug }: { slug: string } = $props();
 
@@ -27,15 +28,7 @@
 
 	const factor = $derived(choice === 'custom' ? (custom > 0 && Number.isFinite(custom) ? custom : 1) : Number(choice));
 	const scaled = $derived(recipe ? scaleRecipe(recipe, factor) : null);
-	const groups = $derived.by(() => {
-		const out: Array<{ name: string; rows: ScaledRow[] }> = [];
-		for (const row of scaled?.rows ?? []) {
-			const last = out.at(-1);
-			if (last && last.name === row.group) last.rows.push(row);
-			else out.push({ name: row.group, rows: [row] });
-		}
-		return out;
-	});
+	const groups = $derived(groupRows(scaled?.rows ?? []));
 	const percents = $derived(
 		recipe?.kind === 'bread' && scaled
 			? Object.fromEntries(bakersPercent(scaled.rows).map((p) => [p.key, p.percent]))
@@ -96,7 +89,7 @@
 					{#if percents}<th scope="col" class="py-1 pl-3 font-medium">Baker's %</th>{/if}
 				</tr>
 			</thead>
-			{#each groups as group (group.name)}
+			{#each groups as group (group.id)}
 				<tbody>
 					{#if group.name}
 						<tr>
