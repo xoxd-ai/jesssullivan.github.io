@@ -77,9 +77,15 @@ export function formatFraction(value: number): string {
 const PINCH_TSP = 1 / 8;
 const CUP_FROM_TSP = TSP_PER_CUP / 4; // a quarter cup and up reads in cups
 
+const TBSP_PER_CUP = TSP_PER_CUP / TSP_PER_TBSP;
+
 /**
  * Format a US volume in the unit a cook would reach for: cups from ¼ cup,
  * tablespoons from 1 tbsp, then teaspoons, then "a pinch" under ⅛ tsp.
+ *
+ * A cup fraction is used only for ¼, ⅓, ½, ⅔ and ¾ cup, since few measuring
+ * sets have a ⅛, ⅜, ⅝ or ⅞ cup. Those amounts read in tablespoons: "6 tbsp"
+ * under a cup, "1 cup + 6 tbsp" above it.
  */
 export function formatUsVolume(qty: number, unit: string): string {
 	const u = normalizeUnit(unit);
@@ -89,7 +95,14 @@ export function formatUsVolume(qty: number, unit: string): string {
 	if (tsp >= CUP_FROM_TSP - 1e-9) {
 		const cups = tsp / TSP_PER_CUP;
 		const text = formatFraction(cups);
-		return `${text} ${cups > 1 + 1e-9 && text !== '1' ? 'cups' : 'cup'}`;
+		if (!/[⅛⅜⅝⅞]/.test(text)) {
+			return `${text} ${cups > 1 + 1e-9 && text !== '1' ? 'cups' : 'cup'}`;
+		}
+		// Whole tablespoons: the eighth-cup snap above was already up to 1 tbsp off.
+		const whole = Math.floor(cups);
+		const tbsp = Math.round((cups - whole) * TBSP_PER_CUP);
+		if (whole === 0) return `${tbsp} tbsp`;
+		return `${whole} ${whole > 1 ? 'cups' : 'cup'} + ${tbsp} tbsp`;
 	}
 	if (tsp >= TSP_PER_TBSP - 1e-9) return `${formatFraction(tsp / TSP_PER_TBSP)} tbsp`;
 	return `${formatFraction(tsp)} tsp`;
