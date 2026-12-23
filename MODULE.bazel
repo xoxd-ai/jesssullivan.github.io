@@ -62,6 +62,7 @@ npm.npm_translate_lock(
         "//packages/blog-agent:package.json",
         "//packages/pulse-client:package.json",
         "//packages/pulse-core:package.json",
+        "//packages/recipe-core:package.json",
     ],
     lifecycle_hooks_envs = {
         "playwright": [

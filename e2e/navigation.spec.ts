@@ -9,6 +9,7 @@ test.describe('Navigation', () => {
 		await expect(page.locator('a[href="/music"]').first()).toBeVisible();
 		await expect(page.locator('a[href="/cv"]').first()).toBeVisible();
 		await expect(page.locator('a[href="/about"]').first()).toBeVisible();
+		await expect(page.locator('a[href="/baking"]').first()).toBeVisible();
 	});
 
 	test('blog link navigates to blog', async ({ page }) => {

@@ -146,6 +146,7 @@ function linkNodeModules() {
 	for (const [name, packageDir] of [
 		['pulse-client', 'pulse-client'],
 		['pulse-core', 'pulse-core'],
+		['recipe-core', 'recipe-core'],
 	]) {
 		symlinkSync(resolve(buildRoot, 'packages', packageDir), resolve(blogScope, name), 'dir');
 	}

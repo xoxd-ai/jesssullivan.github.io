@@ -38,6 +38,12 @@ for (const check of [
 		binary: 'tsc',
 		args: ['--noEmit'],
 	},
+	{
+		label: 'recipe-core typecheck',
+		cwd: resolve(buildRoot, 'packages', 'recipe-core'),
+		binary: 'tsc',
+		args: ['--noEmit'],
+	},
 ]) {
 	console.log(`Running ${check.label}`);
 	run(check.binary, check.args, check.cwd);
@@ -46,7 +52,7 @@ for (const check of [
 console.log('Workspace package remote checks passed');
 
 function copyInputsToBuildRoot() {
-	for (const dir of ['packages/blog-agent', 'packages/pulse-client', 'packages/pulse-core']) {
+	for (const dir of ['packages/blog-agent', 'packages/pulse-client', 'packages/pulse-core', 'packages/recipe-core']) {
 		copyPath(resolve(workspaceRoot, dir), resolve(buildRoot, dir));
 	}
 
@@ -101,11 +107,12 @@ function linkNodeModules() {
 	for (const [name, packageDir] of [
 		['pulse-client', 'pulse-client'],
 		['pulse-core', 'pulse-core'],
+		['recipe-core', 'recipe-core'],
 	]) {
 		symlinkSync(resolve(buildRoot, 'packages', packageDir), resolve(blogScope, name), 'dir');
 	}
 
-	for (const packageDir of ['blog-agent', 'pulse-client', 'pulse-core']) {
+	for (const packageDir of ['blog-agent', 'pulse-client', 'pulse-core', 'recipe-core']) {
 		linkPackageDependencies(buildNodeModules, resolve(buildRoot, 'packages', packageDir, 'package.json'), [
 			'dependencies',
 			'devDependencies',
