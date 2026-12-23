@@ -20,6 +20,15 @@ describe('RecipeCard', () => {
 		expect(text.match(/type="radio"/g)?.length).toBe(5);
 	});
 
+	it('rings each batch badge when its hidden radio has keyboard focus', () => {
+		const labels = [...text.matchAll(/<label class="badge[^"]*"/g)].map((m) => m[0]);
+		expect(labels.length).toBe(5);
+		for (const label of labels) {
+			expect(label).toContain('has-focus-visible:outline-2');
+			expect(label).toContain('has-focus-visible:outline-primary-500');
+		}
+	});
+
 	it('lists the coating as its own group', () => {
 		expect(text).toContain('For the coating');
 		expect(text.match(/granulated white sugar/g)?.length).toBe(2);

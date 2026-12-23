@@ -21,6 +21,22 @@ test.describe('Recipe card', () => {
 		await expect(card.getByRole('note', { name: 'Notes on scaling' })).toContainText('Leavening');
 	});
 
+	test('shows a focus ring on the batch badge the keyboard reaches', async ({ page }) => {
+		await page.goto(POST);
+		const card = page.locator('section.recipe-card');
+		const single = card.getByRole('radio', { name: 'Single' });
+		await single.focus();
+		await page.keyboard.press('ArrowRight');
+		const badge = card.locator('label.badge', { hasText: 'Double' });
+		await expect(card.getByRole('radio', { name: 'Double' })).toBeFocused();
+		const outline = await badge.evaluate((el) => {
+			const s = getComputedStyle(el);
+			return { style: s.outlineStyle, width: parseFloat(s.outlineWidth) };
+		});
+		expect(outline.style).not.toBe('none');
+		expect(outline.width).toBeGreaterThanOrEqual(2);
+	});
+
 	test('emits one Recipe JSON-LD object beside the BlogPosting', async ({ page }) => {
 		await page.goto(POST);
 		const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
