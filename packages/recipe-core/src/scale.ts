@@ -1,7 +1,7 @@
 // Batch scaling, with notes where baking does not scale in a straight line.
 
 import { densityRow, gramsFor } from './density.js';
-import { formatCount, formatGrams, formatUsVolume } from './format.js';
+import { formatCount, formatGrams, formatUsVolume, formatWritten } from './format.js';
 import type { Recipe, Role } from './schema.js';
 import { G_PER_OZ, isVolume, normalizeUnit } from './units.js';
 
@@ -60,8 +60,11 @@ export function scaleRecipe(recipe: Recipe, factor: number): ScaledRecipe {
 			grams = gramsFor(ing.density, qty, unit);
 			gramsApprox = true;
 		}
+		// The base batch reads as written. A scaled batch reads in the unit a cook would reach for.
 		const us = isVolume(unit)
-			? formatUsVolume(qty, unit)
+			? factor === 1
+				? formatWritten(qty, unit)
+				: formatUsVolume(qty, unit)
 			: unit === 'count'
 				? formatCount(qty)
 				: unit === 'g' || unit === 'oz'

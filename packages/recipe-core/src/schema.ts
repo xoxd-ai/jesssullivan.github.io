@@ -30,6 +30,12 @@ export type RecipeSource = {
 	title?: string;
 	site?: string;
 	url?: string;
+	/**
+	 * For an adapted recipe: true only when the url is known to be where the
+	 * recipe came from. Otherwise the url is the closest published version
+	 * found, and pages must not call it the origin.
+	 */
+	confirmed?: boolean;
 	note?: string;
 };
 

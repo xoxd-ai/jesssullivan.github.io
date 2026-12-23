@@ -16,6 +16,8 @@
 		type TinylandBlogBrokerPost,
 	} from '$lib/tinyland/blogBrokerStream';
 	import { renderTrustedBrokerMarkdown } from '$lib/tinyland/runtimeMarkdown';
+	import { getRecipe } from '$lib/recipes';
+	import { recipeJsonLdScript } from '$lib/recipes/jsonLd';
 
 	// Decoupled from the route's generated $types so this component can live in $lib.
 	// Shape mirrors the return of src/routes/blog/[slug]/+page.ts.
@@ -76,6 +78,19 @@
 	let activeImageUrl = $derived(resolveSiteImageUrl(activeMetadata.feature_image));
 	let activeOriginalUrl = $derived(activeMetadata.original_url);
 	let activeOriginalHost = $derived(activeOriginalUrl ? new URL(activeOriginalUrl).hostname : '');
+	// A post with a recipe sidecar also gets a schema.org Recipe object. It is
+	// appended to the same string, so a post without one renders the same bytes.
+	let activeRecipe = $derived(getRecipe(activeMetadata.slug));
+	let recipeJsonLdTag = $derived(
+		activeRecipe
+			? recipeJsonLdScript(activeRecipe, {
+					image: activeImageUrl,
+					datePublished: activeMetadata.date,
+					...(activeMetadata.description ? { description: activeMetadata.description } : {}),
+					...(activeMetadata.tags?.length ? { keywords: activeMetadata.tags } : {}),
+				})
+			: '',
+	);
 	// Build the JSON-LD tag here with split tag literals so neither the Svelte
 	// compiler nor svelte-eslint-parser mis-tokenizes the embedded element in markup.
 	let jsonLdScript = $derived(
@@ -99,7 +114,8 @@
 				...(activeMetadata.tags?.length ? { keywords: activeMetadata.tags.join(', ') } : {}),
 			}) +
 			'</' +
-			'script>',
+			'script>' +
+			recipeJsonLdTag,
 	);
 	let brokerStatusLabel = $derived(
 		brokerStatus === 'ready' && brokerPost

@@ -95,6 +95,19 @@ export function formatUsVolume(qty: number, unit: string): string {
 	return `${formatFraction(tsp)} tsp`;
 }
 
+/**
+ * Format a measure in the unit it was written in, as the base recipe reads:
+ * "4 tbsp" stays "4 tbsp" and "1½ cups" stays "1½ cups".
+ */
+export function formatWritten(qty: number, unit: string): string {
+	const u = normalizeUnit(unit);
+	if (u === 'count') return formatCount(qty);
+	if (!isVolume(u)) throw new Error(`formatWritten needs a volume or count unit, got "${unit}"`);
+	const text = formatFraction(qty);
+	if (u === 'cup') return `${text} ${qty > 1 + 1e-9 ? 'cups' : 'cup'}`;
+	return `${text} ${u}`;
+}
+
 /** Count items ("1 onion") round to halves. */
 export function formatCount(qty: number): string {
 	const halves = Math.round(qty * 2);

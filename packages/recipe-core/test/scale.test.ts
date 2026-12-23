@@ -42,6 +42,12 @@ describe('scaleRecipe', () => {
 		expect(scaled.yieldAmount).toBe(60);
 	});
 
+	it('reads the base batch in the written units', () => {
+		const scaled = scaleRecipe(defineRecipe(base), 1);
+		expect(scaled.rows[2]?.us).toBe('4 tbsp');
+		expect(scaled.rows[0]?.us).toBe('1½ cups');
+	});
+
 	it('lets given grams win over the table', () => {
 		const scaled = scaleRecipe(defineRecipe(base), 1);
 		expect(scaled.rows[3]?.grams).toBe(30);

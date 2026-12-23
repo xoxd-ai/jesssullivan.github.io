@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatCount, formatEighths, formatGrams, formatLegacyGrams, formatUsVolume } from '../src/index';
+import {
+	formatCount,
+	formatEighths,
+	formatGrams,
+	formatLegacyGrams,
+	formatUsVolume,
+	formatWritten,
+} from '../src/index';
 
 describe('formatUsVolume', () => {
 	it('normalizes up to cups', () => {
@@ -28,6 +35,16 @@ describe('formatUsVolume', () => {
 	it('reads a pinch below an eighth of a teaspoon', () => {
 		expect(formatUsVolume(0.0625, 'tsp')).toBe('a pinch');
 		expect(formatUsVolume(0.125, 'tsp')).toBe('⅛ tsp');
+	});
+});
+
+describe('formatWritten', () => {
+	it('keeps the written unit', () => {
+		expect(formatWritten(4, 'tbsp')).toBe('4 tbsp');
+		expect(formatWritten(1.5, 'cups')).toBe('1½ cups');
+		expect(formatWritten(1, 'cup')).toBe('1 cup');
+		expect(formatWritten(0.5, 'tsp')).toBe('½ tsp');
+		expect(formatWritten(2, '')).toBe('2');
 	});
 });
 
