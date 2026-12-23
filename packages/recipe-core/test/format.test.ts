@@ -27,6 +27,29 @@ describe('formatUsVolume', () => {
 		expect(formatUsVolume(4, 'tsp')).toBe('1⅓ tbsp');
 	});
 
+	it('uses a cup fraction only for ¼, ⅓, ½, ⅔, ¾ and whole cups', () => {
+		// Few measuring sets have a ⅛, ⅜, ⅝ or ⅞ cup, so those read in tablespoons.
+		expect(formatUsVolume(6, 'tbsp')).toBe('6 tbsp');
+		expect(formatUsVolume(2 * 3, 'tbsp')).toBe('6 tbsp');
+		expect(formatUsVolume(10, 'tbsp')).toBe('10 tbsp');
+		expect(formatUsVolume(14, 'tbsp')).toBe('14 tbsp');
+		expect(formatUsVolume(18, 'tbsp')).toBe('1 cup + 2 tbsp');
+		expect(formatUsVolume(1.375, 'cup')).toBe('1 cup + 6 tbsp');
+		expect(formatUsVolume(2.375, 'cup')).toBe('2 cups + 6 tbsp');
+		expect(formatUsVolume(1.9, 'cup')).toBe('1 cup + 14 tbsp');
+		for (const [tbsp, text] of [
+			[4, '¼ cup'],
+			[16 / 3, '⅓ cup'],
+			[8, '½ cup'],
+			[32 / 3, '⅔ cup'],
+			[12, '¾ cup'],
+			[16, '1 cup'],
+			[20, '1¼ cups'],
+		] as const) {
+			expect(formatUsVolume(tbsp, 'tbsp')).toBe(text);
+		}
+	});
+
 	it('stays in spoons under a quarter cup', () => {
 		expect(formatUsVolume(3, 'tbsp')).toBe('3 tbsp');
 		expect(formatUsVolume(2, 'tsp')).toBe('2 tsp');
