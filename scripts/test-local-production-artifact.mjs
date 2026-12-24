@@ -18,7 +18,7 @@ function fixture() {
 		files.push({ path: `cv/${pdf}`, sha256: createHash('sha256').update('%PDF-test').digest('hex') });
 	}
 	files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
-	writeFileSync(join(root, 'artifact.json'), JSON.stringify({ sourceSha, sanitizer: '3.4.16', files }));
+	writeFileSync(join(root, 'artifact.json'), JSON.stringify({ sourceSha, sanitizer: '3.5.1', files }));
 	return root;
 }
 function run(operation, root, sha = sourceSha) { return spawnSync(process.execPath, ['scripts/local-production-artifact.mjs', operation, root, sha], { encoding: 'utf8' }); }

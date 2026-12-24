@@ -20,7 +20,7 @@ if (operation === 'qualify') {
 }
 const manifestBytes = readFileSync(join(root, 'artifact.json'));
 const manifest = JSON.parse(manifestBytes);
-if (manifest.sourceSha !== expectedSha || manifest.sanitizer !== '3.4.16') throw new Error('Artifact source/sanitizer mismatch');
+if (manifest.sourceSha !== expectedSha || manifest.sanitizer !== '3.5.1') throw new Error('Artifact source/sanitizer mismatch');
 const build = join(root, 'build');
 const actual = files(build).map(path => ({ path: path.slice(build.length + 1), sha256: hash(readFileSync(path)) }));
 if (JSON.stringify(actual) !== JSON.stringify(manifest.files)) throw new Error('Artifact bytes changed or include undeclared files');

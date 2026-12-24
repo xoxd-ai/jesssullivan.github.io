@@ -28,7 +28,7 @@
 		"remote:e2e": "bash scripts/bazel-cache-backed.sh test //:playwright_chromium_e2e",
 		"remote:e2e:public": "bash scripts/bazel-public-cache-backed.sh test //:playwright_chromium_e2e",
 		"gate:check": "bash scripts/local-bazel-gate.sh test //:sveltekit_check //:sveltekit_vite_build_smoke //:workspace_package_checks",
-		"gate:test": "bash scripts/local-bazel-gate.sh test //:bazel_graph_hygiene //:bazel_cache_backed_contract //:workflow_authority_tests //:held_post_edge_404_contract //:vitest_unit_tests //:blog_agent_node_tests //:puppeteer_chromium_smoke //:production_health_probe_tests",
+		"gate:test": "bash scripts/local-bazel-gate.sh test //:bazel_graph_hygiene //:lockfile_parity_test //:local_production_artifact_contract //:bazel_cache_backed_contract //:workflow_authority_tests //:held_post_edge_404_contract //:vitest_unit_tests //:blog_agent_node_tests //:puppeteer_chromium_smoke //:production_health_probe_tests",
 		"gate:e2e": "bash scripts/local-bazel-gate.sh test //:playwright_chromium_e2e",
 		"remote:all": "npm run remote:check && npm run remote:test && npm run remote:e2e",
 		"ingest:tinyland-posts": "tsx scripts/ingest-tinyland-posts.mts --adopt-reviewed",
