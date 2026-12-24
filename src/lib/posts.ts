@@ -23,6 +23,7 @@ export interface SearchIndexEntry {
 	thumbnail_image?: string;
 	featured?: boolean;
 	author_slug?: string;
+	authors?: string[];
 	original_url?: string;
 	excerpt?: string;
 }
@@ -95,6 +96,8 @@ export function searchIndexEntriesToPosts(entries: SearchIndexEntry[]): Post[] {
 				thumbnail_image: entry.thumbnail_image ?? undefined,
 				featured: entry.featured ?? undefined,
 				author_slug: entry.author_slug ?? 'jesssullivan',
+				// Only a post that lists authors carries the key, so other posts keep their shape.
+				...(Array.isArray(entry.authors) && entry.authors.length ? { authors: [...entry.authors] } : {}),
 				body_excerpt: entry.body_excerpt ?? undefined
 			};
 		});

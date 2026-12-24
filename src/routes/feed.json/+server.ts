@@ -1,5 +1,6 @@
 import { getPosts } from '$lib/posts';
 import { getRawPostContent } from '$lib/feed-utils';
+import { jsonFeedItemAuthors } from '$lib/feedAuthors';
 
 export const prerender = true;
 
@@ -25,7 +26,8 @@ export async function GET() {
 				summary: post.description,
 				content_text: rawContent.get(post.slug) ?? post.description,
 				date_published: new Date(post.date).toISOString(),
-				tags: post.tags
+				tags: post.tags,
+				...jsonFeedItemAuthors(post)
 			}))
 	};
 
