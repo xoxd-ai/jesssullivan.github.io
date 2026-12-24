@@ -52,7 +52,7 @@ try {
 	if (artifactMode) {
 		if (!artifactRoot || !artifactRoot.startsWith('/') || !existsSync(join(artifactRoot, 'artifact.json'))) throw new Error('Exact production artifact required');
 		const manifest = JSON.parse(readFileSync(join(artifactRoot, 'artifact.json'), 'utf8'));
-		if (!/^[0-9a-f]{40}$/.test(manifest.sourceSha ?? '') || manifest.sanitizer !== '3.4.16') throw new Error('Invalid production artifact identity');
+		if (!/^[0-9a-f]{40}$/.test(manifest.sourceSha ?? '') || manifest.sanitizer !== '3.5.1') throw new Error('Invalid production artifact identity');
 		copyPath(join(artifactRoot, 'build'), join(buildRoot, 'build'));
 	} else for (const command of [
 		['tsx', 'scripts/ingest-tinyland-posts.mts', '--check'],

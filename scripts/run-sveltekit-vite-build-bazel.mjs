@@ -89,7 +89,7 @@ if (process.argv[2] === '--export-production') {
 	}
 	if (indexHtml.includes('class="constellation"') || indexHtml.includes('home-reader-broker-state')) throw new Error('Default production SSR leaked opt-in nodes');
 	const sanitizer = JSON.parse(readFileSync(join(buildRoot, 'node_modules/dompurify/package.json'), 'utf8'));
-	if (sanitizer.version !== '3.4.16') throw new Error('Local release requires actual locked DOMPurify 3.4.16');
+	if (sanitizer.version !== '3.5.1') throw new Error('Local release requires actual locked DOMPurify 3.5.1');
 	const output = join(destination, 'build');
 	cpSync(join(buildRoot, 'build'), output, { recursive: true, errorOnExist: true, force: false });
 	for (const pdf of ['jess_sullivan_resume.pdf', 'jess_sullivan_precis.pdf', 'jess_sullivan_cv.pdf']) {

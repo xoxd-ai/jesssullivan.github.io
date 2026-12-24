@@ -9,8 +9,9 @@ rollout without waiting on GloriousFlywheel. For that bounded rollout,
 `just production-local-qualify <exact-sha> <new-absolute-artifact>` and
 `just production-local-publish <exact-sha> <artifact>` are additional release
 authority. They use the pinned full Bazel graph (including private CV), actual
-DOMPurify 3.4.16, build-time private-content exclusion and browser tests against
-the same exported artifact. This is not ad hoc npm build authority or a general
+DOMPurify 3.5.1, build-time private-content exclusion and browser tests against
+the same exported artifact. `//:lockfile_parity_test` fails when
+`pnpm-lock.yaml`, `package-lock.json` and those DOMPurify pins disagree. This is not ad hoc npm build authority or a general
 replacement of canonical CI. The existing workflow remains unchanged.
 
 The local publisher requires clean signed exact-current-main, a same-artifact

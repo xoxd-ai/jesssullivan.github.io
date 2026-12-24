@@ -12,6 +12,25 @@ js_test(
     patch_node_fs = False,
 )
 
+# Bazel installs from pnpm-lock.yaml and the hosted build from
+# package-lock.json; this fails when they or the local release DOMPurify pins
+# disagree (TIN-8867).
+js_test(
+    name = "lockfile_parity_test",
+    copy_data_to_bin = False,
+    data = [
+        "package-lock.json",
+        "pnpm-lock.yaml",
+        "scripts/local-production-artifact.mjs",
+        "scripts/run-playwright-e2e-bazel.mjs",
+        "scripts/run-sveltekit-vite-build-bazel.mjs",
+        "scripts/test-local-production-artifact.mjs",
+    ],
+    entry_point = "scripts/test-lockfile-parity.mjs",
+    patch_node_fs = False,
+    visibility = ["//visibility:public"],
+)
+
 # Explicit operator-owned local release binaries; never publishers in CI.
 js_binary(
     name = "local_production_build",
