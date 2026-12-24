@@ -17,11 +17,18 @@ function withoutMarkers(html: string): string {
 	}
 }
 
+// The visible text: every character outside a tag, walked one at a time.
+// A regex that strips tags leaves a fragment like "<scr<x>ipt" behind, so
+// this keeps nothing between a "<" and the next ">".
 function textOf(html: string): string {
-	return html
-		.replace(/<[^>]+>/g, '')
-		.replace(/\s+/g, ' ')
-		.trim();
+	let out = '';
+	let inTag = false;
+	for (const ch of html) {
+		if (ch === '<') inTag = true;
+		else if (ch === '>') inTag = false;
+		else if (!inTag) out += ch;
+	}
+	return out.replace(/\s+/g, ' ').trim();
 }
 
 const third = defineAuthor({
@@ -49,12 +56,14 @@ describe('Byline', () => {
 		expect(textOf(html)).toBe('By Jess Sullivan, Kitpip and Third');
 	});
 
-	it('gives every avatar alt text and a fixed size, so it needs no layout pass', () => {
+	it('gives every avatar empty alt text and a fixed size, so it needs no layout pass', () => {
+		// The link already reads the name, so the avatar is decorative here
+		// (WCAG technique H2). A screen reader then says each name once.
 		const html = withoutMarkers(render(Byline, { props: { authors: [jess, kitpip] } }).body);
 		const imgs = [...html.matchAll(/<img [^>]*>/g)].map((m) => m[0]);
 		expect(imgs.length).toBe(2);
-		expect(imgs[0]).toContain('alt="Jess Sullivan"');
-		expect(imgs[1]).toContain('alt="Placeholder avatar for Kitpip: a plain grey circle"');
+		for (const img of imgs) expect(img).toMatch(/alt=""/);
+		expect(html).not.toContain('Placeholder avatar');
 		for (const img of imgs) {
 			expect(img).toContain('width="28"');
 			expect(img).toContain('height="28"');

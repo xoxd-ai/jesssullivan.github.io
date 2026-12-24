@@ -92,6 +92,16 @@ describe('authorSlugsOf', () => {
 		expect(() => authorSlugsOf({ author_slug: 'guest-author' })).toThrow(/unknown author "guest-author"/);
 	});
 
+	it('names the post file in an unknown-slug error', () => {
+		const where = 'src/posts/2026-12-23-braided-onion-bread.md';
+		expect(() => authorSlugsOf({ authors: ['jesssullivan', 'nobody'] }, where)).toThrow(
+			`${where}: unknown author "nobody"`,
+		);
+		expect(() => authorSlugsOf({ author_slug: 'nobody' }, where)).toThrow(`${where}: unknown author "nobody"`);
+		expect(() => resolveAuthors({ authors: ['nobody'] }, where)).toThrow(`${where}: unknown author "nobody"`);
+		expect(() => getAuthor('nobody', where)).toThrow(`${where}: unknown author "nobody"`);
+	});
+
 	it('fails on a repeat, an empty list, a non-list, both keys or too many', () => {
 		expect(() => authorSlugsOf({ authors: ['kitpip', 'kitpip'] })).toThrow(/repeats/);
 		expect(() => authorSlugsOf({ authors: [] })).toThrow(/non-empty list/);

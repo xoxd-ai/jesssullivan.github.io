@@ -22,7 +22,7 @@ export const load: PageLoad = async ({ params }) => {
 	const posts = await postsBy(params.slug);
 	if (!posts.length) throw error(404, 'Author not found');
 	return {
-		author: getAuthor(params.slug),
+		author: getAuthor(params.slug, `author page "${params.slug}"`),
 		posts: posts.map((post) => ({
 			slug: post.slug,
 			title: post.title,

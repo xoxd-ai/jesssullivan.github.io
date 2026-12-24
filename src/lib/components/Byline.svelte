@@ -4,6 +4,9 @@
 	// "By A, B and C", with no comma before the final and (joinNames).
 	// Plain links and fixed-size images: it needs no JavaScript, and each
 	// avatar reserves its box before it loads, so nothing shifts.
+	// Each avatar has empty alt text because the same link shows the name.
+	// A screen reader then reads the name once, not twice (WCAG technique H2).
+	// The author page, which shows the avatar alone, keeps the avatar's alt.
 	import { authorPath, type Author } from '$lib/authors';
 
 	let { authors }: { authors: readonly Author[] } = $props();
@@ -22,7 +25,7 @@
 				class="inline-flex items-center gap-1.5 align-middle rounded-full pr-1 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
 				><img
 					src={author.avatar.src}
-					alt={author.avatar.alt}
+					alt=""
 					width="28"
 					height="28"
 					class="h-7 w-7 flex-none rounded-full object-cover"

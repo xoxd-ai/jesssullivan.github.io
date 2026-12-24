@@ -28,11 +28,15 @@ export const authors: Readonly<Record<string, Author>> = Object.freeze(
 if (Object.keys(authors).length !== ALL.length) throw new Error('two author files share a slug');
 if (!authors[DEFAULT_AUTHOR_SLUG]) throw new Error(`the default author "${DEFAULT_AUTHOR_SLUG}" has no file`);
 
-/** The author with this slug. Throws on an unknown slug. */
-export function getAuthor(slug: string): Author {
+/**
+ * The author with this slug. Throws on an unknown slug. `where` names the post
+ * file or post the slug came from, so the error says which file to fix.
+ */
+export function getAuthor(slug: string, where?: string): Author {
 	const author = authors[slug];
 	if (!author) {
-		throw new Error(`unknown author "${slug}". Add src/lib/authors/${slug}.ts or fix the post's front matter`);
+		const prefix = where ? `${where}: ` : '';
+		throw new Error(`${prefix}unknown author "${slug}". Add src/lib/authors/${slug}.ts or fix the post's front matter`);
 	}
 	return author;
 }
@@ -57,12 +61,12 @@ export function authorSlugsOf(meta: AuthorFrontmatter, where = 'post'): string[]
 		const slugs = list.map((s: string) => s.trim());
 		if (new Set(slugs).size !== slugs.length) throw new Error(`${where}: authors repeats a slug`);
 		if (slugs.length > MAX_AUTHORS) throw new Error(`${where}: at most ${MAX_AUTHORS} authors`);
-		for (const slug of slugs) getAuthor(slug);
+		for (const slug of slugs) getAuthor(slug, where);
 		return slugs;
 	}
 	if (single !== undefined && single !== null) {
 		if (typeof single !== 'string' || !single.trim()) throw new Error(`${where}: author_slug must be a string`);
-		getAuthor(single.trim());
+		getAuthor(single.trim(), where);
 		return [single.trim()];
 	}
 	return [DEFAULT_AUTHOR_SLUG];
@@ -70,7 +74,7 @@ export function authorSlugsOf(meta: AuthorFrontmatter, where = 'post'): string[]
 
 /** The resolved authors of a post, in order. Throws like authorSlugsOf. */
 export function resolveAuthors(meta: AuthorFrontmatter, where?: string): Author[] {
-	return authorSlugsOf(meta, where).map(getAuthor);
+	return authorSlugsOf(meta, where).map((slug) => getAuthor(slug, where));
 }
 
 /** True when the list is Jess alone, the credit every post had before authors existed. */

@@ -5,8 +5,9 @@ import { defineRecipe } from '@blog/recipe-core';
 // To publish: bake it, move this file up one folder, and set the post's
 // published: true. drafts.test.ts checks it in the meantime.
 //
-// The quantities are the interim formula Jess was sent on December 23, 2026,
-// assembled from standard lean enriched dough ratios (about 58 percent water).
+// The quantities are an interim formula. An agent seat on sting assembled it
+// for Jess from standard lean enriched dough ratios (about 58 percent water)
+// and emailed it to them on December 23, 2026. No person or site sent it.
 // The steps are written fresh for this blog.
 export default defineRecipe({
 	slug: 'braided-onion-bread',
@@ -17,6 +18,8 @@ export default defineRecipe({
 	prepMinutes: 40,
 	bakeMinutes: 35,
 	diet: ['vegan', 'egg-free', 'dairy-free'],
+	// original: no outside recipe is the source. If Jess adapts it from a
+	// person or a site later, set kind 'adapted' and credit that source.
 	source: {
 		kind: 'original',
 		note: 'Assembled from standard lean enriched dough ratios. Not test baked yet.',
