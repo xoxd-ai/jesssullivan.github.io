@@ -44,6 +44,8 @@ filegroup(
             "scripts/**/*.mjs",
             "src/posts/**/*.md",
             "static/data/**",
+            # Author avatars, read by src/lib/authors/authors.test.ts.
+            "static/images/authors/**",
         ],
         allow_empty = True,
     ) + [

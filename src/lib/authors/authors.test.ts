@@ -39,8 +39,11 @@ describe('the authors collection', () => {
 		for (const [slug, author] of Object.entries(authors)) expect(author.slug).toBe(slug);
 	});
 
-	it('has an avatar file on disk for every author', () => {
+	it('has an avatar file on disk for every avatar under /images/authors/', () => {
+		// Jess's avatar is the profile sidebar's image, checked in her own block below.
 		for (const author of Object.values(authors)) {
+			if (author.slug === 'jesssullivan') continue;
+			expect(author.avatar.src.startsWith('/images/authors/')).toBe(true);
 			expect(() => readFileSync(root + 'static' + author.avatar.src)).not.toThrow();
 		}
 	});

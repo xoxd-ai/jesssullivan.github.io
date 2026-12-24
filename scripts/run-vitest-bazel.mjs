@@ -45,6 +45,7 @@ function copyInputsToBuildRoot() {
 		copyPath(resolve(workspaceRoot, dir), resolve(buildRoot, dir));
 	}
 	copyPath(resolve(workspaceRoot, 'static', 'data'), resolve(buildRoot, 'static', 'data'));
+	copyPath(resolve(workspaceRoot, 'static', 'images', 'authors'), resolve(buildRoot, 'static', 'images', 'authors'));
 
 	for (const file of [
 		'.npmrc',

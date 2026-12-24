@@ -1,6 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render } from 'svelte/server';
 import BlogArticle from './BlogArticle.svelte';
+
+// The sidebar reads static/profile/facts.json, which the Bazel Vitest
+// workspace does not carry. It holds no author output, so it is stubbed.
+vi.mock('./ProfileSidebar.svelte', async () => ({
+	default: (await import('./__fixtures__/EmptyStub.svelte')).default,
+}));
 
 // BlogArticle's author output for a single-author post and a co-authored one.
 // The single-author case is a golden: the JSON-LD string is built from the
