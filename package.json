@@ -83,7 +83,7 @@
 		"mdsvex": "^0.12.7",
 		"shiki": "^4.2.0",
 		"tailwindcss": "^4.2.2",
-		"zod": "4.6.7"
+		"zod": "4.6.6"
 	},
 	"type": "module",
 	"workspaces": [
