@@ -10,12 +10,18 @@ permissions:
   contents: read
   deployments: read
 
+# One health run at a time for each trigger. A newer run waits for the one that
+# has started, and a scheduled run cannot replace a requested one.
+concurrency:
+  group: production-health-${{ github.event_name }}
+  cancel-in-progress: false
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 
 jobs:
   production-health:
-    runs-on: ubuntu-latest
+    runs-on: tinyland-dind
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -61,6 +67,15 @@ jobs:
             "${auth_args[@]}" \
             --data-binary "@${body}" \
             "${NTFY_TOPIC_URL}"
+      # The browser cache that bazel-remote-gates fills in ci.yml. A cache restore
+      # has hung this job until its time limit, so this one gets two minutes.
+      - name: Cache Playwright browsers
+        timeout-minutes: 2
+        continue-on-error: true
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Ensure Chromium for hydration check
         run: |
           if ! command -v chromium >/dev/null 2>&1 && \
@@ -83,9 +98,12 @@ jobs:
           set -o pipefail
           npm run test:production-health 2>&1 | tee production-health-output.txt
 
+      # A run that could not check the site is an alert too. always() runs this
+      # step after a failed setup step and after the ten minute limit.
       - name: Notify ntfy on production health failure
-        if: steps.production_health.outcome == 'failure'
+        if: always() && steps.production_health.outcome != 'success'
         env:
+          HEALTH_OUTCOME: ${{ steps.production_health.outcome }}
           NTFY_TOPIC_URL: ${{ secrets.NTFY_TOPIC_URL }}
           NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
         run: |
@@ -95,16 +113,23 @@ jobs:
             exit 0
           fi
 
+          state='DID NOT FINISH'
+          if [ "${HEALTH_OUTCOME}" = failure ]; then state=FAILED; fi
+
           body="$(mktemp)"
           {
-            echo "production-health FAILED for transscendsurvival.org"
+            echo "production-health ${state} for transscendsurvival.org"
             echo ""
             echo "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
             echo "Ref: ${GITHUB_REF_NAME}"
             echo "SHA: ${GITHUB_SHA}"
             echo ""
-            echo "Last 120 log lines:"
-            tail -n 120 production-health-output.txt
+            if [ -s production-health-output.txt ]; then
+              echo "Last 120 log lines:"
+              tail -n 120 production-health-output.txt
+            else
+              echo "The checks wrote no output. A setup step failed or the job ran out of time."
+            fi
           } >"${body}"
 
           auth_args=()
@@ -114,7 +139,7 @@ jobs:
 
           curl -fsS \
             -o /dev/null \
-            -H "Title: production-health FAILED - transscendsurvival.org" \
+            -H "Title: production-health ${state} - transscendsurvival.org" \
             -H "Priority: 5" \
             -H "Tags: rotating_light,dns" \
             "${auth_args[@]}" \

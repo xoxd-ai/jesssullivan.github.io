@@ -12,6 +12,9 @@ permissions:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 
+# Every job here carries the same guard: a pull request from a fork skips it.
+# GitHub shows a skipped required check as passed, so a fork's page proves
+# nothing. AGENTS.md says how to take a fork's change.
 jobs:
   # Substrate-boundary conformance (TIN-2423 / ledger item 30), ported from
   # the GloriousFlywheel reference implementation (GF PR #1016). Stdlib-only
@@ -20,8 +23,10 @@ jobs:
   # interfaces recorded in config/substrate-boundary-allowlist.json.
   substrate-boundary:
     name: substrate-boundary
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: tinyland-dind
+    # A checkout on this pool has taken from 4 seconds to over 4 minutes.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
@@ -150,7 +155,12 @@ jobs:
           bash scripts/local-bazel-gate.sh shutdown
 
   build-and-test:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    # Per-ref dedupe, as in bazel-remote-gates: a newer push frees the runner.
+    concurrency:
+      group: blog-build-and-test-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: tinyland-dind
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -180,6 +190,11 @@ jobs:
           cache: 'npm'
 
       - run: npm ci
+
+      # The runner image has no Chrome libraries. The build prerenders Mermaid
+      # diagrams with Puppeteer's Chrome and fails without them.
+      - name: Install Chrome system libraries
+        run: npx --no-install playwright install-deps chromium
 
       - name: Static production dependency audit
         run: npm run security:audit:static
@@ -225,6 +240,9 @@ jobs:
         id: lhci
         timeout-minutes: 5
         run: |
+          # No system Chrome on this runner, so use the one Puppeteer installed.
+          CHROME_PATH="$(node --input-type=module -e "import puppeteer from 'puppeteer'; process.stdout.write(await puppeteer.executablePath())")"
+          export CHROME_PATH
           timeout 5m bash -lc 'npm install -g @lhci/cli && lhci autorun'
         continue-on-error: true
 

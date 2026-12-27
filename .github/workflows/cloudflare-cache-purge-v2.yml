@@ -14,7 +14,7 @@ concurrency:
 jobs:
   purge-one-url:
     name: Purge one production URL
-    runs-on: ubuntu-latest
+    runs-on: tinyland-dind
     timeout-minutes: 5
     permissions:
       actions: read

@@ -7,6 +7,10 @@ Linear: `TIN-930` - Add hosted CI and shadow route for durable Pulse client surf
 Status: historical planning/QA contract on top of `TIN-926` / PR #103, updated
 2026-08-12 for current shadow authority. `/pulse/client` remains a noindex
 blog-hosted surface, but no active v2 workflow deploys it to the tailnet route.
+Since December 27, 2026 "hosted" CI in this document means the jobs on
+`tinyland-dind`, our own runner pool (TIN-8594). `bazel-remote-gates` owns the
+check, test and browser steps. Only the shadow source build uses a GitHub-hosted
+runner.
 
 Related:
 
@@ -34,7 +38,7 @@ For the current M2 slice:
 
 When the durable Pulse client grows into a separate app, that app should get its own CI/shadow lane rather than hiding inside the static blog deploy forever.
 
-## Current Hosted CI Contract
+## Current CI Contract
 
 PR #103 adds the package-level checks needed for this proof:
 
@@ -44,7 +48,7 @@ PR #103 adds the package-level checks needed for this proof:
 - hosted PR smoke includes `e2e/pulse-client.spec.ts` on Chromium and WebKit
 - non-PR full regression keeps the whole Playwright suite on hosted runners
 
-That means a Pulse client PR is not review-ready until the hosted `build-and-test` job passes these gates:
+That means a Pulse client PR is not review-ready until `build-and-test` and `bazel-remote-gates` pass these gates:
 
 1. gitleaks
 2. npm install
@@ -61,7 +65,7 @@ That means a Pulse client PR is not review-ready until the hosted `build-and-tes
 13. bundle report
 14. Lighthouse report
 
-Local development may run targeted Node/Vitest checks. Browser validation stays hosted.
+Local development may run targeted Node/Vitest checks. Browser validation stays in CI.
 
 ## Shadow Route Contract
 

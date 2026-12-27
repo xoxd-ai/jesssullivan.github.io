@@ -20,7 +20,7 @@ concurrency:
 jobs:
   resolve:
     name: Resolve exact current-main CV source
-    runs-on: ubuntu-latest
+    runs-on: tinyland-dind
     permissions:
       contents: read
     outputs:
@@ -60,7 +60,7 @@ jobs:
   verify:
     name: Verify private CV PDFs
     needs: resolve
-    runs-on: ubuntu-latest
+    runs-on: tinyland-dind
     timeout-minutes: 30
     permissions:
       contents: read

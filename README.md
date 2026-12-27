@@ -123,7 +123,7 @@ This repo uses the npm/SvelteKit workflow for normal local development and deplo
 - `package-lock.json` remains the npm dependency authority for the app. `pnpm-workspace.yaml` makes the package importers explicit for Bazel, and `pnpm-lock.yaml` is the generated `rules_js` lock consumed by Bazel.
 - Bazel npm lifecycle hooks skip Playwright and Puppeteer browser downloads. The CI gate provisions the lockfile-pinned Playwright browser outside Bazel actions.
 
-Current boundary: the blog's own runner gates the public Bazel check/test/Chromium-e2e graph with local execution. A separate hosted default-owned workflow checks private CV PDF drift. Nothing in the gate uses remote execution. Production publication uses the exact-SHA Cloudflare Pages workflow; GitHub Pages is manual rollback only.
+Current boundary: the blog's own runner gates the public Bazel check/test/Chromium-e2e graph with local execution. A separate default-owned workflow on the same runner pool checks private CV PDF drift. Nothing in the gate uses remote execution. Production publication uses the exact-SHA Cloudflare Pages workflow; GitHub Pages is manual rollback only.
 
 ## Production DNS And Health
 
@@ -147,7 +147,8 @@ so copied, normalized, or legacy trailing-slash links do not 404. The
 `Production Health v2` workflow runs every 30 minutes. It does not publish or
 self-heal GitHub Pages. When `NTFY_TOPIC_URL` and optional `NTFY_TOKEN`
 repository secrets are configured, it mirrors production-health failures to the
-same ntfy topic used by the DNS guard Worker before failing the job. To prove
+same ntfy topic used by the DNS guard Worker before failing the job. A run that
+stops before the checks finish sends an alert too. To prove
 alert delivery without breaking the site, emit the typed `production-health-v2`
 repository dispatch with `client_payload.send_ntfy_smoke="true"`; that sends a harmless ntfy smoke
 notification and then runs the normal health checks.
