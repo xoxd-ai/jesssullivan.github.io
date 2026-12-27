@@ -16,7 +16,7 @@ env:
 jobs:
   resolve:
     name: Resolve exact PR parity source
-    runs-on: ubuntu-latest
+    runs-on: tinyland-dind
     permissions:
       contents: read
       pull-requests: read
@@ -62,7 +62,7 @@ jobs:
   build:
     name: Build exact Cloudflare parity artifact
     needs: resolve
-    runs-on: ubuntu-latest
+    runs-on: tinyland-dind
     timeout-minutes: 30
     permissions:
       contents: read
@@ -88,6 +88,10 @@ jobs:
           cache: npm
 
       - run: npm ci
+      # The runner image has no Chrome libraries. The build prerenders Mermaid
+      # diagrams with Puppeteer's Chrome and fails without them.
+      - name: Install Chrome system libraries
+        run: npx --no-install playwright install-deps chromium
       - run: npm run build
       - run: node scripts/validate-deploy-tier-output.mjs production
       - run: npx tsx scripts/validate-redirects.mts

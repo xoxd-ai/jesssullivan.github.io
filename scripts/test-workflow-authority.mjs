@@ -312,6 +312,13 @@ requireOrder(
 
 const sameRepositoryGuard =
 	"if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository";
+// Every job runs on our own pool. The shadow preview build is the one
+// exception (TIN-8482 comment 63ac03b0) until the cluster has an unprivileged
+// runner.
+const ownRunner = 'tinyland-dind';
+const hostedJobs = {
+	'shadow-source-build-v2.yml': { resolve: 'ubuntu-latest', build: '${{ needs.resolve.outputs.source_runner }}' },
+};
 const workflowDirectory = fromRoot('.github/workflows/');
 const workflowNames = (await readdir(workflowDirectory)).filter((name) => /\.ya?ml$/.test(name));
 for (const name of workflowNames) {
@@ -330,6 +337,19 @@ for (const name of workflowNames) {
 	if (hasPrTrigger) {
 		for (const { id, block } of workflowJobs(workflow, name)) {
 			assert.ok(block.includes(`\n    ${sameRepositoryGuard}\n`), `${name}: job ${id} would run for a fork's pull request`);
+		}
+	}
+
+	for (const { id, block } of workflowJobs(workflow, name)) {
+		const labels = [...block.matchAll(/^ {4}runs-on:\s*(.+?)\s*$/gm)].map((match) => match[1]);
+		assert.deepEqual(labels, [hostedJobs[name]?.[id] ?? ownRunner], `${name}: job ${id} has the wrong runner`);
+		// The runner image has no Chrome libraries and the build renders Mermaid.
+		if (/run: npm run build$/m.test(block)) {
+			requireOrder(
+				block,
+				['run: npx --no-install playwright install-deps chromium', 'run: npm run build'],
+				`${name}: job ${id} must install Chrome libraries before it builds`,
+			);
 		}
 	}
 

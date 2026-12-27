@@ -123,7 +123,7 @@ This repo uses the npm/SvelteKit workflow for normal local development and deplo
 - `package-lock.json` remains the npm dependency authority for the app. `pnpm-workspace.yaml` makes the package importers explicit for Bazel, and `pnpm-lock.yaml` is the generated `rules_js` lock consumed by Bazel.
 - Bazel npm lifecycle hooks skip Playwright and Puppeteer browser downloads. The CI gate provisions the lockfile-pinned Playwright browser outside Bazel actions.
 
-Current boundary: the blog's own runner gates the public Bazel check/test/Chromium-e2e graph with local execution. A separate hosted default-owned workflow checks private CV PDF drift. Nothing in the gate uses remote execution. Production publication uses the exact-SHA Cloudflare Pages workflow; GitHub Pages is manual rollback only.
+Current boundary: the blog's own runner gates the public Bazel check/test/Chromium-e2e graph with local execution. A separate default-owned workflow on the same runner pool checks private CV PDF drift. Nothing in the gate uses remote execution. Production publication uses the exact-SHA Cloudflare Pages workflow; GitHub Pages is manual rollback only.
 
 ## Production DNS And Health
 

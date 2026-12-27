@@ -19,7 +19,7 @@ jobs:
   resolve:
     name: Verify trusted source provenance
     if: github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
+    runs-on: tinyland-dind
     permissions:
       actions: read
       contents: read
@@ -143,7 +143,7 @@ jobs:
     name: Publish trusted source image
     needs: resolve
     if: needs.resolve.outputs.publish == 'true'
-    runs-on: ubuntu-latest
+    runs-on: tinyland-dind
     permissions:
       actions: read
       contents: read

@@ -24,7 +24,7 @@ jobs:
   substrate-boundary:
     name: substrate-boundary
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: tinyland-dind
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -155,7 +155,11 @@ jobs:
 
   build-and-test:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    # Per-ref dedupe, as in bazel-remote-gates: a newer push frees the runner.
+    concurrency:
+      group: blog-build-and-test-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: tinyland-dind
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -184,7 +188,37 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
 
+      # Report only, never a gate. The health, private CV and image publish jobs
+      # run from main alone, so a pull request can only show that this runner
+      # has what they need.
+      - name: Report runner tools and network
+        continue-on-error: true
+        run: |
+          for tool in python3 jq sudo ssh ssh-agent docker dig google-chrome; do
+            echo "${tool}: $(command -v "${tool}" || echo missing)"
+          done
+          echo "docker server: $(timeout 10 docker version --format '{{.Server.Version}}' 2>/dev/null || echo unreachable)"
+          echo "buildx: $(timeout 10 docker buildx version 2>/dev/null || echo missing)"
+          for target in 1.1.1.1/53 github.com/22; do
+            if timeout 5 bash -c ": </dev/tcp/${target}" 2>/dev/null; then state=open; else state=closed; fi
+            echo "tcp ${target}: ${state}"
+          done
+          node -e "
+            const { Resolver } = require('node:dns').promises;
+            const resolver = new Resolver({ timeout: 3000, tries: 1 });
+            resolver.setServers(['1.1.1.1']);
+            resolver.resolve4('github.com').then(
+              () => console.log('udp 1.1.1.1/53: open'),
+              (error) => console.log('udp 1.1.1.1/53: ' + error.code),
+            );
+          "
+
       - run: npm ci
+
+      # The runner image has no Chrome libraries. The build prerenders Mermaid
+      # diagrams with Puppeteer's Chrome and fails without them.
+      - name: Install Chrome system libraries
+        run: npx --no-install playwright install-deps chromium
 
       - name: Static production dependency audit
         run: npm run security:audit:static
@@ -230,6 +264,9 @@ jobs:
         id: lhci
         timeout-minutes: 5
         run: |
+          # No system Chrome on this runner, so use the one Puppeteer installed.
+          CHROME_PATH="$(node --input-type=module -e "import puppeteer from 'puppeteer'; process.stdout.write(await puppeteer.executablePath())")"
+          export CHROME_PATH
           timeout 5m bash -lc 'npm install -g @lhci/cli && lhci autorun'
         continue-on-error: true
 

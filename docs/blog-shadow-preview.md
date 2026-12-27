@@ -80,8 +80,10 @@ stay in the private infra repo.
 
 The v2 PR source-image runner is deliberately restricted to `ubuntu-latest`.
 This keeps untrusted branch builds off privileged or repo-inaccessible ARC
-labels. A hosted build proves only the source artifact; private GHCR mirroring,
-RustFS-backed OpenTofu apply, and tailnet smoke have no v2 proof yet.
+labels. It is the one hosted build left (TIN-8482 comment `63ac03b0`) and it
+moves when the cluster has an unprivileged runner. A hosted build proves only
+the source artifact; private GHCR mirroring, RustFS-backed OpenTofu apply, and
+tailnet smoke have no v2 proof yet.
 
 ## Operator Source Request
 
@@ -224,5 +226,5 @@ curl -fsSIL "$SHADOW/pulse/client"
 curl -fsSL "$SHADOW/data/pulse/public-snapshot.v1.json"
 ```
 
-Browser validation for the client route stays in hosted GitHub Actions. Do not
-run Playwright locally.
+Browser validation for the client route stays in CI, in the
+`bazel-remote-gates` job. Do not run Playwright locally.

@@ -21,7 +21,7 @@ env:
 jobs:
   resolve:
     name: Verify rollback authority
-    runs-on: ubuntu-latest
+    runs-on: tinyland-dind
     permissions:
       actions: read
       contents: read
@@ -106,7 +106,7 @@ jobs:
   build:
     name: Build exact rollback artifact
     needs: resolve
-    runs-on: ubuntu-latest
+    runs-on: tinyland-dind
     permissions:
       contents: read
     timeout-minutes: 20
@@ -122,6 +122,10 @@ jobs:
           node-version-file: '.nvmrc'
           cache: npm
       - run: npm ci
+      # The runner image has no Chrome libraries. The build prerenders Mermaid
+      # diagrams with Puppeteer's Chrome and fails without them.
+      - name: Install Chrome system libraries
+        run: npx --no-install playwright install-deps chromium
       - run: npm run build
       - run: node scripts/validate-deploy-tier-output.mjs production
       - run: npx tsx scripts/validate-redirects.mts
@@ -134,7 +138,7 @@ jobs:
   deploy:
     name: Publish explicit rollback
     needs: [resolve, build]
-    runs-on: ubuntu-latest
+    runs-on: tinyland-dind
     timeout-minutes: 15
     environment:
       name: github-pages
