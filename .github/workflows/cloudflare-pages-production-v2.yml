@@ -29,6 +29,10 @@ jobs:
        github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
+    # This job can hold a runner for twenty minutes while it waits for the
+    # private CV run, and that run needs a runner from the same pool. The
+    # concurrency group above allows one such wait at a time. The wait stays at
+    # twenty minutes: a shorter one would fail when the CV run is only queued.
     runs-on: tinyland-dind
     timeout-minutes: 25
     permissions:

@@ -10,6 +10,12 @@ permissions:
   contents: read
   deployments: read
 
+# One health run at a time for each trigger. A newer run waits for the one that
+# has started, and a scheduled run cannot replace a requested one.
+concurrency:
+  group: production-health-${{ github.event_name }}
+  cancel-in-progress: false
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 

@@ -266,6 +266,14 @@ for (const legacy of [
 ]) {
 	requireAbsent(`.github/workflows/${legacy}`);
 }
+requireAll(
+	productionHealth,
+	[
+		'concurrency:\n  group: production-health-${{ github.event_name }}\n  cancel-in-progress: false\n',
+		'timeout-minutes: 10',
+	],
+	'production health workflow',
+);
 forbid(productionHealth, /github-pages|deploy-pages\.yml|pages_deployment/, 'production health must observe Cloudflare');
 forbid(themeSwitcher, /actions\/workflows\/deploy-pages\.yml/, 'UI must not link deprecated Pages CI/CD');
 
