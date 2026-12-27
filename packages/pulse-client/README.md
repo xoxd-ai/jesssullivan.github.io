@@ -31,9 +31,9 @@ npm run -w @blog/pulse-client test
 npm run -w @blog/pulse-client typecheck
 ```
 
-## Hosted Proof
+## CI Proof
 
-Browser proof stays hosted-only through GitHub Actions and the shadow route. Do not run Playwright locally.
+Browser proof comes from the `bazel-remote-gates` job, which runs on our own runner pool. Do not run Playwright locally.
 
 The current proof contract is documented in
 [`docs/tinyland-pulse-durable-client-ci-shadow-2026-05-03.md`](../../docs/tinyland-pulse-durable-client-ci-shadow-2026-05-03.md).
