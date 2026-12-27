@@ -189,31 +189,6 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
 
-      # Report only, never a gate. The health, private CV and image publish jobs
-      # run from main alone, so a pull request can only show that this runner
-      # has what they need.
-      - name: Report runner tools and network
-        continue-on-error: true
-        run: |
-          for tool in python3 jq sudo ssh ssh-agent docker dig google-chrome; do
-            echo "${tool}: $(command -v "${tool}" || echo missing)"
-          done
-          echo "docker server: $(timeout 10 docker version --format '{{.Server.Version}}' 2>/dev/null || echo unreachable)"
-          echo "buildx: $(timeout 10 docker buildx version 2>/dev/null || echo missing)"
-          for target in 1.1.1.1/53 github.com/22; do
-            if timeout 5 bash -c ": </dev/tcp/${target}" 2>/dev/null; then state=open; else state=closed; fi
-            echo "tcp ${target}: ${state}"
-          done
-          node -e "
-            const { Resolver } = require('node:dns').promises;
-            const resolver = new Resolver({ timeout: 3000, tries: 1 });
-            resolver.setServers(['1.1.1.1']);
-            resolver.resolve4('github.com').then(
-              () => console.log('udp 1.1.1.1/53: open'),
-              (error) => console.log('udp 1.1.1.1/53: ' + error.code),
-            );
-          "
-
       - run: npm ci
 
       # The runner image has no Chrome libraries. The build prerenders Mermaid
