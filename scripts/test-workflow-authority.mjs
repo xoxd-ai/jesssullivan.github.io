@@ -66,6 +66,19 @@ function workflowJobs(workflow, name) {
 	return jobs;
 }
 
+// The text of a workflow's `on:` value, without comments. Event names are read
+// from it as words, so a word, a list, a map and a block all count.
+function workflowTriggers(workflow, name) {
+	const lines = workflow.split('\n');
+	const start = lines.findIndex((line) => /^(["']?)on\1\s*:/.test(line));
+	assert.ok(start >= 0, `${name}: no on block`);
+	const length = lines.slice(start + 1).findIndex((line) => /^["']?[\w-]+["']?\s*:/.test(line));
+	return lines
+		.slice(start, length < 0 ? undefined : start + 1 + length)
+		.map((line) => line.replace(/(^|\s)#.*$/, ''))
+		.join('\n');
+}
+
 function requireAbsent(path, label = path) {
 	assert.equal(existsSync(fromRoot(path)), false, `${label} must remain retired`);
 }
@@ -318,6 +331,26 @@ requireOrder(
 	'cache purge authority checks must precede mutation',
 );
 
+const pullRequestEvent = /\bpull_request\b/;
+const otherPullRequestEvent = /\bpull_request_\w+/;
+for (const form of [
+	'on: pull_request',
+	'on: [push, pull_request]',
+	"on: [push,\n  'pull_request']",
+	'on: { pull_request: { branches: [main] } }',
+	'on:\n  pull_request:\n    branches: [main]',
+	'"on":\n  - push\n  - pull_request',
+	'on:\n- push\n- pull_request',
+]) {
+	const triggers = workflowTriggers(`name: fixture\n${form}\npermissions: {}\n`, 'fixture');
+	assert.match(triggers, pullRequestEvent, `trigger form is not read: ${form}`);
+	assert.doesNotMatch(triggers, otherPullRequestEvent, `trigger form is misread: ${form}`);
+}
+const targetTriggers = workflowTriggers('on: pull_request_target\njobs:\n', 'fixture');
+assert.match(targetTriggers, otherPullRequestEvent);
+assert.doesNotMatch(targetTriggers, pullRequestEvent);
+assert.doesNotMatch(workflowTriggers('on: push # not pull_request\nenv:\n  A: pull_request\n', 'fixture'), pullRequestEvent);
+
 const sameRepositoryGuard =
 	"if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository";
 // Every job runs on our own pool. The shadow preview build is the one
@@ -331,17 +364,18 @@ const workflowDirectory = fromRoot('.github/workflows/');
 const workflowNames = (await readdir(workflowDirectory)).filter((name) => /\.ya?ml$/.test(name));
 for (const name of workflowNames) {
 	const workflow = await read(`.github/workflows/${name}`);
-	const hasPrTrigger = /^\s+(?:pull_request|pull_request_target)\s*:/m.test(workflow);
-	const hasManualCarrier = /^\s+workflow_dispatch\s*:/m.test(workflow);
+	const triggers = workflowTriggers(workflow, name);
+	const hasPrTrigger = pullRequestEvent.test(triggers);
+	const hasManualCarrier = /\bworkflow_dispatch\b/.test(triggers);
 	const hasAuthority = /secrets\.|github\.token|id-token:\s*write|contents:\s*write|pull-requests:\s*write|issues:\s*write|actions:\s*write|deployments:\s*write|pages:\s*write|packages:\s*write|createWorkflowDispatch|create-pull-request|git push|pulls\.merge/.test(
 		workflow,
 	);
 	assert.ok(!(hasPrTrigger && /secrets\.|github\.token|GITHUB_TOKEN/.test(workflow)), `${name}: PR trigger reaches credentials`);
 	assert.ok(!(hasManualCarrier && hasAuthority), `${name}: branch-selectable manual trigger reaches mutation authority`);
 
-	// The guard reads the pull_request event only, so pull_request_target would
-	// let a fork past it.
-	forbid(workflow, /^\s+pull_request_target\s*:/m, `${name}: pull_request_target is not allowed`);
+	// The guard reads the pull_request event only, so any other pull request
+	// event, such as pull_request_target, would let a fork past it.
+	forbid(triggers, otherPullRequestEvent, `${name}: only the plain pull_request event is allowed`);
 	if (hasPrTrigger) {
 		for (const { id, block } of workflowJobs(workflow, name)) {
 			assert.ok(block.includes(`\n    ${sameRepositoryGuard}\n`), `${name}: job ${id} would run for a fork's pull request`);
