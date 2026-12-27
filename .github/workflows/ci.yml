@@ -12,6 +12,9 @@ permissions:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 
+# Every job here carries the same guard: a pull request from a fork skips it.
+# GitHub shows a skipped required check as passed, so a fork's page proves
+# nothing. AGENTS.md says how to take a fork's change.
 jobs:
   # Substrate-boundary conformance (TIN-2423 / ledger item 30), ported from
   # the GloriousFlywheel reference implementation (GF PR #1016). Stdlib-only
@@ -20,6 +23,7 @@ jobs:
   # interfaces recorded in config/substrate-boundary-allowlist.json.
   substrate-boundary:
     name: substrate-boundary
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -150,6 +154,7 @@ jobs:
           bash scripts/local-bazel-gate.sh shutdown
 
   build-and-test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

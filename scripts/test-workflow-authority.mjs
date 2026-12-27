@@ -52,6 +52,20 @@ function requireOrder(source, needles, label) {
 	}
 }
 
+// Split a workflow into its jobs. A job key sits at two spaces under `jobs:`.
+function workflowJobs(workflow, name) {
+	const marker = '\njobs:\n';
+	const start = workflow.indexOf(marker);
+	assert.ok(start >= 0, `${name}: no jobs block`);
+	const jobs = workflow
+		.slice(start + marker.length)
+		.split(/^(?= {2}[\w-]+:\s*$)/m)
+		.filter((block) => /^ {2}[\w-]+:/.test(block))
+		.map((block) => ({ id: block.match(/^ {2}([\w-]+):/)[1], block }));
+	assert.ok(jobs.length > 0, `${name}: no jobs found`);
+	return jobs;
+}
+
 function requireAbsent(path, label = path) {
 	assert.equal(existsSync(fromRoot(path)), false, `${label} must remain retired`);
 }
@@ -296,6 +310,8 @@ requireOrder(
 	'cache purge authority checks must precede mutation',
 );
 
+const sameRepositoryGuard =
+	"if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository";
 const workflowDirectory = fromRoot('.github/workflows/');
 const workflowNames = (await readdir(workflowDirectory)).filter((name) => /\.ya?ml$/.test(name));
 for (const name of workflowNames) {
@@ -307,6 +323,15 @@ for (const name of workflowNames) {
 	);
 	assert.ok(!(hasPrTrigger && /secrets\.|github\.token|GITHUB_TOKEN/.test(workflow)), `${name}: PR trigger reaches credentials`);
 	assert.ok(!(hasManualCarrier && hasAuthority), `${name}: branch-selectable manual trigger reaches mutation authority`);
+
+	// The guard reads the pull_request event only, so pull_request_target would
+	// let a fork past it.
+	forbid(workflow, /^\s+pull_request_target\s*:/m, `${name}: pull_request_target is not allowed`);
+	if (hasPrTrigger) {
+		for (const { id, block } of workflowJobs(workflow, name)) {
+			assert.ok(block.includes(`\n    ${sameRepositoryGuard}\n`), `${name}: job ${id} would run for a fork's pull request`);
+		}
+	}
 
 	for (const match of workflow.matchAll(/^\s*-?\s*uses:\s+([^\s#]+)/gm)) {
 		const action = match[1];
