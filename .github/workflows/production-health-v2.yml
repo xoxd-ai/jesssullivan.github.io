@@ -89,9 +89,12 @@ jobs:
           set -o pipefail
           npm run test:production-health 2>&1 | tee production-health-output.txt
 
+      # A run that could not check the site is an alert too. always() runs this
+      # step after a failed setup step and after the ten minute limit.
       - name: Notify ntfy on production health failure
-        if: steps.production_health.outcome == 'failure'
+        if: always() && steps.production_health.outcome != 'success'
         env:
+          HEALTH_OUTCOME: ${{ steps.production_health.outcome }}
           NTFY_TOPIC_URL: ${{ secrets.NTFY_TOPIC_URL }}
           NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
         run: |
@@ -101,16 +104,23 @@ jobs:
             exit 0
           fi
 
+          state='DID NOT FINISH'
+          if [ "${HEALTH_OUTCOME}" = failure ]; then state=FAILED; fi
+
           body="$(mktemp)"
           {
-            echo "production-health FAILED for transscendsurvival.org"
+            echo "production-health ${state} for transscendsurvival.org"
             echo ""
             echo "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
             echo "Ref: ${GITHUB_REF_NAME}"
             echo "SHA: ${GITHUB_SHA}"
             echo ""
-            echo "Last 120 log lines:"
-            tail -n 120 production-health-output.txt
+            if [ -s production-health-output.txt ]; then
+              echo "Last 120 log lines:"
+              tail -n 120 production-health-output.txt
+            else
+              echo "The checks wrote no output. A setup step failed or the job ran out of time."
+            fi
           } >"${body}"
 
           auth_args=()
@@ -120,7 +130,7 @@ jobs:
 
           curl -fsS \
             -o /dev/null \
-            -H "Title: production-health FAILED - transscendsurvival.org" \
+            -H "Title: production-health ${state} - transscendsurvival.org" \
             -H "Priority: 5" \
             -H "Tags: rotating_light,dns" \
             "${auth_args[@]}" \

@@ -397,6 +397,7 @@ js_test(
         "scripts/test-cloudflare-production-resolver.mjs",
         "scripts/test-github-pages-rollback-resolver.mjs",
         "scripts/test-private-cv-authority-resolver.mjs",
+        "scripts/test-production-health-alert.mjs",
         "scripts/test-shadow-preview-resolver.mjs",
         "scripts/test-workflow-authority.mjs",
         "scripts/validate-deploy-tier-output.mjs",

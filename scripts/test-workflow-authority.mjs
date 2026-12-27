@@ -375,6 +375,7 @@ for (const fixture of [
 	'./test-cloudflare-parity-resolver.mjs',
 	'./test-github-pages-rollback-resolver.mjs',
 	'./test-private-cv-authority-resolver.mjs',
+	'./test-production-health-alert.mjs',
 ]) {
 	await import(fixture);
 }

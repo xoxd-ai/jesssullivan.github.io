@@ -147,7 +147,8 @@ so copied, normalized, or legacy trailing-slash links do not 404. The
 `Production Health v2` workflow runs every 30 minutes. It does not publish or
 self-heal GitHub Pages. When `NTFY_TOPIC_URL` and optional `NTFY_TOKEN`
 repository secrets are configured, it mirrors production-health failures to the
-same ntfy topic used by the DNS guard Worker before failing the job. To prove
+same ntfy topic used by the DNS guard Worker before failing the job. A run that
+stops before the checks finish sends an alert too. To prove
 alert delivery without breaking the site, emit the typed `production-health-v2`
 repository dispatch with `client_payload.send_ntfy_smoke="true"`; that sends a harmless ntfy smoke
 notification and then runs the normal health checks.
