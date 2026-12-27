@@ -25,7 +25,8 @@ jobs:
     name: substrate-boundary
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: tinyland-dind
-    timeout-minutes: 5
+    # A checkout on this pool has taken from 4 seconds to over 4 minutes.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
